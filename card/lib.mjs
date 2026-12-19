@@ -7,8 +7,8 @@
 
    Sizes are in the panel's own units. GitHub draws a 1200-wide panel
    at about 830px, so everything shrinks by roughly 0.7: MIN below is
-   the smallest size that still reads at about 11px there, and the
-   build refuses anything under it. */
+   the smallest size that still reads comfortably there, about 14px,
+   and the build refuses anything under it, decorative or not. */
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,7 +18,7 @@ export const here = path.dirname(fileURLToPath(import.meta.url))
 
 export const W = 1200
 export const P = 64
-export const MIN = 16
+export const MIN = 20
 export const INK = '#fafafa'
 export const SOFT = '#d4d4d8'
 export const DIM = '#a1a1aa'
@@ -135,26 +135,6 @@ export function clip(text, maxW, size, face = 'p') {
 
 /* ── Pieces ── */
 
-export const frame = (h) =>
-  `<rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="20" fill="${GROUND}" stroke="rgba(250,250,250,0.1)"/>`
-
-/* The portfolio's section header: a small-caps label, the claim in
-   Outfit, and a paragraph under it. Returns its height with it. */
-export function head({ label, claim, tail = '', lede = '', y = 96, x = P, size = 62, ledeW = 760, align = 'start' }) {
-  const anchor = align === 'middle' ? ' text-anchor="middle"' : ''
-  const lines = lede ? wrap(lede, ledeW, 23, 'p', 3) : []
-  let out = `<g ${rise(0)}>
-  <text x="${x}" y="${y}" class="p6" font-size="18" letter-spacing="2.6" fill="${SOFT}"${anchor}>${esc(label.toUpperCase())}</text>
-  <text x="${x}" y="${y + size + 14}" class="o" font-size="${size}" letter-spacing="${(-size * 0.035).toFixed(1)}" fill="${INK}"${anchor}>${esc(claim)}${tail ? `<tspan fill="${TAIL}">${esc(tail)}</tspan>` : ''}</text>
-</g>`
-  let bottom = y + size + 14
-  if (lines.length) {
-    out += `<g ${rise(120)}>${lines.map((l, k) => `<text x="${x}" y="${bottom + 54 + k * 36}" class="p5" font-size="23" fill="${DIM}"${anchor}>${esc(l)}</text>`).join('')}</g>`
-    bottom += 54 + (lines.length - 1) * 36
-  }
-  return { svg: out, bottom }
-}
-
 /* A section's photo plate, as personal mode lays it: the picture to
    cover, a flat wash over it, and a radial pool centred where the copy
    lands, so the plate shows at the margins and keeps out of the text.
@@ -184,7 +164,7 @@ export function plate(h, name, { tint = '5,5,5', wash = 0.82, pool = [0.9, 0], r
    heaviest cut, and a lede under it. */
 export function crest({ label, kanji, lines: hl, lede = '', y = 112, size = 80, ledeW = 860 }) {
   let out = `<g ${rise(0)}>
-  <text x="${W / 2 + 3}" y="${y}" class="m" font-size="16" letter-spacing="6" fill="${SOFT}" text-anchor="middle">${esc(label.toUpperCase())}</text>
+  <text x="${W / 2 + 3}" y="${y}" class="m" font-size="20" letter-spacing="6" fill="${SOFT}" text-anchor="middle">${esc(label.toUpperCase())}</text>
   <text x="${W / 2 + 11}" y="${y + 68}" class="j" font-size="46" letter-spacing="22" fill="#8b8b92" text-anchor="middle">${esc(kanji)}</text>
 </g>`
   let by = y + 68 + 34
@@ -275,9 +255,9 @@ export const BASE_CSS = `
 export const REDUCED = `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`
 
 /* Wraps a drawing in its <svg>, fonts and styles, and refuses any text
-   set smaller than MIN unless it is marked decorative. */
+   or tspan set smaller than MIN. */
 export async function svgDoc({ name, h, title, desc, body, css = '' }) {
-  const small = [...body.matchAll(/<text(?![^>]*data-deco)[^>]*font-size="([\d.]+)"/g)].map((m) => Number(m[1])).filter((s) => s < MIN)
+  const small = [...body.matchAll(/<t(?:ext|span)\b[^>]*font-size="([\d.]+)"/g)].map((m) => Number(m[1])).filter((s) => s < MIN)
   if (small.length) throw new Error(`${name}: text under ${MIN} (${[...new Set(small)].join(', ')})`)
   const styles = `${CLASSES}${BASE_CSS}${[...rolls.values()].join('\n')}\n${[...lanes.values()].join('\n')}\n${css}\n${REDUCED}`
   const fonts = await fontsFor(`<svg>${body}</svg>`)

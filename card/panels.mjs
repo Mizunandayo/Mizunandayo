@@ -54,21 +54,22 @@ async function save(name, doc) {
   console.log(`card/${name} ${(Buffer.byteLength(svg) / 1024).toFixed(1)} KB · ${doc.h}px tall`)
 }
 
+/* Mono text is 0.6em a glyph; letter-spacing adds to every one. */
+const monoW = (s, size, ls = 0) => String(s).length * (size * 0.6 + ls)
+
 /* A white chip, black type: the medal and its place. */
 function medal(x, y, rank, anchor = 'start') {
   const [kj, label] = MEDAL[rank]
-  const w = 16 + 18 + 10 + textW(label, 16, 'm') + 1.2 * label.length + 14
+  const w = 16 + 20 + 10 + monoW(label, 20, 0.8) + 16
   const x0 = anchor === 'end' ? x - w : x
-  return `<rect x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="34" rx="17" fill="${INK}"/>
-<text x="${(x0 + 16).toFixed(1)}" y="${y + 24}" class="j" font-size="18" fill="${GROUND}">${kj}</text>
-<text x="${(x0 + 44).toFixed(1)}" y="${y + 23}" class="m" font-size="16" letter-spacing="1.2" fill="${GROUND}">${label}</text>`
+  return `<rect x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="40" rx="20" fill="${INK}"/>
+<text x="${(x0 + 16).toFixed(1)}" y="${y + 28}" class="j" font-size="20" fill="${GROUND}">${kj}</text>
+<text x="${(x0 + 46).toFixed(1)}" y="${y + 27}" class="m" font-size="20" letter-spacing="0.8" fill="${GROUND}">${label}</text>`
 }
 
 /* Lines of text, one per row, at a fixed leading. */
 const lines = (x, y, ls, lh, attrs) => ls.map((l, k) => `<text x="${x}" y="${y + k * lh}" ${attrs}>${esc(l)}</text>`).join('')
 
-/* Mono text is 0.6em a glyph; letter-spacing adds to every one. */
-const monoW = (s, size, ls = 0) => String(s).length * (size * 0.6 + ls)
 
 /* ─────────────────────────────────────────── work ── */
 
@@ -79,39 +80,49 @@ async function work() {
   const gap = 24
   const cw = (W - 2 * P - gap * (cols - 1)) / cols
   const ih = Math.round(cw * 0.75)
-  const pad = 22
+  const pad = 24
   const tw = cw - 2 * pad
 
-  /* Every card in the grid is as tall as the fullest one, and the event
-     lines sit on the name, so the names line up across a row. */
-  const EV = 16
-  const TG = 19
+  /* The card as personal mode draws it: the screenshot at the top,
+     fading into the card, and the details at the foot. Every card is as
+     tall as the fullest one and the event lines sit on the name, so the
+     names line up across a row. */
+  const EV = 20
+  const EL = 27
+  const TG = 22
+  const TL = 30
   const prep = D.projects.map((p) => ({
     p,
-    ev: wrap(`${p.event.replace(/ - /g, ' – ').toUpperCase()} · ${period(p.period)}`, tw * (0.6 * EV) / (0.6 * EV + 0.8), EV, 'm', 4),
+    ev: wrap(`${p.event.replace(/ - /g, ' – ').toUpperCase()} · ${period(p.period)}`, tw * (0.6 * EV) / (0.6 * EV + 0.6), EV, 'm', 4),
     tag: wrap(p.tagline, tw, TG, 'p', 3),
   }))
   const evN = Math.max(...prep.map((c) => c.ev.length))
   const tgN = Math.max(...prep.map((c) => c.tag.length))
-  const nameAt = 34 + (evN - 1) * 24 + 46
-  const ch = ih + nameAt + 36 + (tgN - 1) * 27 + 30
+  const textTop = ih + 48
+  const nameAt = textTop + 20 + (evN - 1) * EL + 52
+  const ch = nameAt + 42 + (tgN - 1) * TL + 34
+  const fade = id('wf')
 
   function card({ p, ev, tag }, x, y, k) {
     const c = id('wc')
     const rank = rankOf(p.award)
-    const ty = y + ih
-    const nameY = ty + nameAt
+    const nameY = y + nameAt
     /* A long name steps down until its kanji still fits beside it. */
-    let ns = 30
-    while (ns > 22 && textW(p.name, ns, 'o') + 10 + [...p.kanji].length * ns * 0.7 > tw) ns--
+    let ns = 32
+    while (ns > 24 && textW(p.name, ns, 'o') + 12 + [...p.kanji].length * Math.max(20, ns * 0.7) > tw) ns--
+    const X = x.toFixed(1)
+    const tx = (x + pad).toFixed(1)
     return `<g ${rise(250 + k * 70)}>
-  <rect x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="3" fill="#101010" fill-opacity="0.94" stroke="rgba(250,250,250,0.1)"/>
-  <clipPath id="${c}"><rect x="${(x + 1).toFixed(1)}" y="${y + 1}" width="${(cw - 2).toFixed(1)}" height="${ih}" rx="2"/></clipPath>
-  <g clip-path="url(#${c})"><image class="kb" style="animation-delay:-${(k * 2.3).toFixed(1)}s" href="${img(`work-${p.slug}`)}" x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" preserveAspectRatio="xMidYMin slice"/></g>
+  <rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="4" fill="#131313" fill-opacity="0.96"/>
+  <clipPath id="${c}"><rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" rx="4"/></clipPath>
+  <g clip-path="url(#${c})">
+    <image class="kb" style="animation-delay:-${(k * 2.3).toFixed(1)}s" href="${img(`work-${p.slug}`)}" x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" fill="url(#${fade})"/>
+  </g>
   ${rank ? medal(x + cw - 14, y + 14, rank, 'end') : ''}
-  ${lines((x + pad).toFixed(1), ty + 34 + (evN - ev.length) * 24, ev, 24, `class="m" font-size="${EV}" letter-spacing="0.8" fill="${FAINT}"`)}
-  <text x="${(x + pad).toFixed(1)}" y="${nameY}" class="o" font-size="${ns}" letter-spacing="${(-ns * 0.027).toFixed(1)}" fill="${INK}">${esc(p.name)}<tspan dx="10" class="j" font-size="${Math.round(ns * 0.7)}" fill="${TAIL}" letter-spacing="0">${esc(p.kanji)}</tspan></text>
-  ${lines((x + pad).toFixed(1), nameY + 36, tag, 27, `class="p5" font-size="${TG}" fill="${DIM}"`)}
+  ${lines(tx, y + textTop + 20 + (evN - ev.length) * EL, ev, EL, `class="m" font-size="${EV}" letter-spacing="0.6" fill="${FAINT}"`)}
+  <text x="${tx}" y="${nameY}" class="o" font-size="${ns}" letter-spacing="${(-ns * 0.027).toFixed(1)}" fill="${INK}">${esc(p.name)}<tspan dx="12" class="j" font-size="${Math.max(20, Math.round(ns * 0.7))}" fill="${TAIL}" letter-spacing="0">${esc(p.kanji)}</tspan></text>
+  ${lines(tx, nameY + 42, tag, TL, `class="p5" font-size="${TG}" fill="${DIM}"`)}
 </g>`
   }
 
@@ -120,18 +131,18 @@ async function work() {
   const l1 = '5/5 MI-SERIES'
   const l2 = `${n} SHIPPED · ${solo === 5 ? 'FIVE' : solo} SOLO IN ≤8 DAYS`
   const mast = `<g ${rise(0)}>
-  <text x="${P}" y="${MY + 10}" class="m" font-size="16" letter-spacing="1" fill="${SOFT}">${l1}</text>
-  <line x1="${P}" y1="${MY + 28}" x2="${W / 2 - 124}" y2="${MY + 28}" stroke="rgba(250,250,250,0.5)" stroke-width="1.5"/>
-  <text x="${W / 2 + 13}" y="${MY}" class="j" font-size="62" letter-spacing="26" fill="${INK}" text-anchor="middle">作品</text>
-  <text x="${W / 2 + 2}" y="${MY + 32}" class="m" font-size="16" letter-spacing="4" fill="${SOFT}" text-anchor="middle">SELECTED WORK</text>
-  <text x="${W - P}" y="${MY + 10}" class="m" font-size="16" letter-spacing="1" fill="${SOFT}" text-anchor="end">${esc(l2)}</text>
-  <line x1="${W / 2 + 124}" y1="${MY + 28}" x2="${W - P}" y2="${MY + 28}" stroke="rgba(250,250,250,0.5)" stroke-width="1.5"/>
+  <text x="${P}" y="${MY + 10}" class="m" font-size="20" letter-spacing="0.5" fill="${SOFT}">${l1}</text>
+  <line x1="${P}" y1="${MY + 30}" x2="${W / 2 - 124}" y2="${MY + 30}" stroke="rgba(250,250,250,0.5)" stroke-width="1.5"/>
+  <text x="${W / 2 + 13}" y="${MY}" class="j" font-size="64" letter-spacing="26" fill="${INK}" text-anchor="middle">作品</text>
+  <text x="${W / 2 + 2}" y="${MY + 36}" class="m" font-size="20" letter-spacing="4" fill="${SOFT}" text-anchor="middle">SELECTED WORK</text>
+  <text x="${W - P}" y="${MY + 10}" class="m" font-size="20" letter-spacing="0.2" fill="${SOFT}" text-anchor="end">${esc(l2)}</text>
+  <line x1="${W / 2 + 124}" y1="${MY + 30}" x2="${W - P}" y2="${MY + 30}" stroke="rgba(250,250,250,0.5)" stroke-width="1.5"/>
 </g>`
 
   /* The torii over the spread, drawn in the portfolio's own 100×34 units
      and mapped onto the grid: kasagi, shimaki, nuki, the strut, and the
      pillar heads, the pillars fading out as they reach the plates. */
-  const TY = MY + 92
+  const TY = MY + 96
   const HH = 140
   const GT = TY + HH + 40
   const T = (u, v) => `${(P + (u / 100) * (W - 2 * P)).toFixed(1)} ${(TY + (v / 34) * HH).toFixed(1)}`
@@ -139,6 +150,9 @@ async function work() {
   const fadeId = id('tf')
   const torii = `<defs><linearGradient id="${fadeId}" gradientUnits="userSpaceOnUse" x1="0" y1="${TY + HH}" x2="0" y2="${GT}">
   <stop offset="0" stop-color="#fafafa" stop-opacity="0.26"/><stop offset="0.38" stop-color="#fafafa" stop-opacity="0.26"/><stop offset="1" stop-color="#fafafa" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="${fade}" x1="0" x2="0" y1="0" y2="1">
+  <stop offset="0.62" stop-color="#131313" stop-opacity="0"/><stop offset="1" stop-color="#131313"/>
 </linearGradient></defs>
 <g class="torii" fill="none" stroke="rgba(250,250,250,0.26)" stroke-linecap="round">
   <path d="M${T(1, 8.4)} Q${T(50, 1.6)} ${T(99, 8.4)}" stroke-width="5"/>
@@ -167,14 +181,14 @@ async function work() {
   const u = D.upcoming
   let teaser = ''
   if (u) {
-    const th = 150
+    const th = 160
     teaser = `<g ${rise(250 + n * 70)}>
-  <rect x="${P}" y="${y}" width="${W - 2 * P}" height="${th}" rx="3" fill="#101010" fill-opacity="0.82" stroke="rgba(250,250,250,0.2)" stroke-dasharray="6 6"/>
-  <text x="${P + 44}" y="${y + 106}" class="j" font-size="84" fill="#3f3f46">${esc(u.kanji)}</text>
-  <text x="${P + 160}" y="${y + 50}" class="m" font-size="16" letter-spacing="3" fill="${SOFT}">COMING SOON</text>
-  <text x="${P + 160}" y="${y + 92}" class="o" font-size="34" letter-spacing="-0.8" fill="${INK}">${esc(u.name)}<tspan dx="10" class="j" font-size="22" fill="${TAIL}" letter-spacing="0">${esc(u.kanji)}</tspan></text>
-  <text x="${P + 160}" y="${y + 124}" class="p5" font-size="19" fill="${DIM}">${esc(u.tagline)}</text>
-  <text x="${W - P - 40}" y="${y + 86}" class="j" font-size="26" letter-spacing="10" fill="${FAINT}" text-anchor="end">近日公開</text>
+  <rect x="${P}" y="${y}" width="${W - 2 * P}" height="${th}" rx="4" fill="#131313" fill-opacity="0.9"/>
+  <text x="${P + 44}" y="${y + 112}" class="j" font-size="88" fill="#3f3f46">${esc(u.kanji)}</text>
+  <text x="${P + 166}" y="${y + 52}" class="m" font-size="20" letter-spacing="3" fill="${SOFT}">COMING SOON</text>
+  <text x="${P + 166}" y="${y + 96}" class="o" font-size="34" letter-spacing="-0.8" fill="${INK}">${esc(u.name)}<tspan dx="12" class="j" font-size="24" fill="${TAIL}" letter-spacing="0">${esc(u.kanji)}</tspan></text>
+  <text x="${P + 166}" y="${y + 132}" class="p5" font-size="22" fill="${DIM}">${esc(u.tagline)}</text>
+  <text x="${W - P - 40}" y="${y + 90}" class="j" font-size="28" letter-spacing="10" fill="${FAINT}" text-anchor="end">近日公開</text>
 </g>`
     y += th
   }
@@ -184,13 +198,13 @@ async function work() {
   const dy = y + 70 + DS * 0.72
   const lede = wrap(
     `Agentic AI, computer vision and full-stack platforms. ${solo === 5 ? 'Five' : solo} were built solo in eight days or less for international hackathons.`,
-    880, 22, 'p', 3,
+    900, 24, 'p', 3,
   )
   const close = `<g ${rise(300 + n * 70)}>
   <text x="${W / 2}" y="${dy.toFixed(0)}" class="j" font-size="${DS}" letter-spacing="${(-DS * 0.01).toFixed(1)}" fill="${INK}" text-anchor="middle">PROJECTS</text>
-  ${lines(W / 2, Math.round(dy + 70), lede, 34, `class="p5" font-size="22" fill="${DIM}" text-anchor="middle"`)}
+  ${lines(W / 2, Math.round(dy + 72), lede, 36, `class="p5" font-size="24" fill="${DIM}" text-anchor="middle"`)}
 </g>`
-  const H = Math.round(dy + 70 + (lede.length - 1) * 34 + 72)
+  const H = Math.round(dy + 72 + (lede.length - 1) * 36 + 72)
 
   const css = `
 @keyframes kb{from{transform:scale(1.001)}to{transform:scale(1.06)}}
@@ -238,31 +252,31 @@ async function experience() {
 <text x="${px + pw - pad}" y="${y + 26}" class="j" font-size="28" fill="${INK}" text-anchor="end">${edu ? '学' : '職'}</text>
 <text x="${px + pw - pad}" y="${y + 60}" class="j" font-size="28" fill="${INK}" text-anchor="end">歴</text>`
     y += 108 + 50
-    out += `<text x="${cx}" y="${y}" class="m" font-size="16" letter-spacing="1.6" fill="${SOFT}">${esc(e.kind.toUpperCase())}${e.note ? `<tspan fill="${FAINT}"> · ${esc(e.note.toUpperCase())}</tspan>` : ''}</text>`
-    const org = wrap(e.org, cw, 31, 'o', 2)
-    y += 44
-    out += lines(cx, y, org, 37, `class="o" font-size="31" letter-spacing="-0.9" fill="${INK}"`)
-    y += (org.length - 1) * 37 + 36
-    out += `<text x="${cx}" y="${y}" class="p5" font-size="21" fill="${DIM}">${esc(e.title)}</text>`
-    y += 30
+    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="1" fill="${SOFT}">${esc(e.kind.toUpperCase())}${e.note ? `<tspan fill="${FAINT}"> · ${esc(e.note.toUpperCase())}</tspan>` : ''}</text>`
+    const org = wrap(e.org, cw, 32, 'o', 2)
+    y += 48
+    out += lines(cx, y, org, 38, `class="o" font-size="32" letter-spacing="-0.9" fill="${INK}"`)
+    y += (org.length - 1) * 38 + 38
+    out += `<text x="${cx}" y="${y}" class="p5" font-size="23" fill="${DIM}">${esc(e.title)}</text>`
+    y += 32
     out += `<line x1="${cx}" y1="${y}" x2="${cx + cw}" y2="${y}" stroke="${LINE}"/>`
-    y += 38
-    out += `<text x="${cx}" y="${y}" class="m" font-size="17" letter-spacing="1" fill="${INK}">${esc(e.period.toUpperCase().replace(' - ', ' – '))}</text>`
-    y += 30
-    out += `<text x="${cx}" y="${y}" class="m" font-size="16" letter-spacing="1" fill="${FAINT}">${esc(e.place.toUpperCase())}</text>`
+    y += 42
+    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="0.6" fill="${INK}">${esc(e.period.toUpperCase().replace(' - ', ' – '))}</text>`
+    y += 32
+    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="0.4" fill="${FAINT}">${esc(e.place.toUpperCase())}</text>`
     if (e.body) {
-      const b = wrap(e.body, cw, 20, 'p', 5)
-      y += 50
-      out += lines(cx, y, b, 31, `class="p5" font-size="20" fill="${DIM}"`)
-      y += (b.length - 1) * 31
+      const b = wrap(e.body, cw, 22, 'p', 6)
+      y += 52
+      out += lines(cx, y, b, 33, `class="p5" font-size="22" fill="${DIM}"`)
+      y += (b.length - 1) * 33
     }
     for (const it of e.impact) {
-      y += 46
-      const t = wrap(it.text, cw - 22, 19, 'p', 5)
-      const y0 = y - 20
-      out += `<text x="${cx + 20}" y="${y}" class="p6" font-size="16" letter-spacing="1.4" fill="${SOFT}">${esc(it.lead.toUpperCase())}</text>`
-      out += lines(cx + 20, y + 30, t, 29, `class="p5" font-size="19" fill="${DIM}"`)
-      y += 30 + (t.length - 1) * 29
+      y += 50
+      const t = wrap(it.text, cw - 22, 21, 'p', 6)
+      const y0 = y - 22
+      out += `<text x="${cx + 20}" y="${y}" class="p6" font-size="20" letter-spacing="1" fill="${SOFT}">${esc(it.lead.toUpperCase())}</text>`
+      out += lines(cx + 20, y + 33, t, 31, `class="p5" font-size="21" fill="${DIM}"`)
+      y += 33 + (t.length - 1) * 31
       out += `<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y + 8}" stroke="rgba(250,250,250,0.2)" stroke-width="1.5"/>`
     }
     const pb = y + 52
@@ -305,79 +319,59 @@ async function stack() {
   /* The core tools: icon, name, what for, how many projects. */
   const per = 5
   const colW = (W - 2 * P) / per
-  const rowH = 214
+  const rowH = 236
   const C0 = h.bottom + 80
   const core = D.core.map((c, k) => {
     const row = Math.floor(k / per)
     const inRow = Math.min(per, D.core.length - row * per)
     const cx = P + (W - 2 * P - inRow * colW) / 2 + (k % per) * colW + colW / 2
     const y = C0 + row * rowH
-    const role = wrap(c.role, colW - 24, 18, 'p', 2)
+    const role = wrap(c.role, colW - 20, 20, 'p', 2)
     return `<g class="pop" style="animation-delay:${200 + k * 70}ms">
   ${c.icon ? mark(cx - 28, y, 56, c.icon) : ''}
-  <text x="${cx}" y="${y + 96}" class="o" font-size="25" letter-spacing="-0.6" fill="${INK}" text-anchor="middle">${esc(c.name)}</text>
-  ${lines(cx, y + 126, role, 24, `class="p5" font-size="18" fill="${DIM}" text-anchor="middle"`)}
-  <text x="${cx}" y="${y + 132 + role.length * 24 + 8}" class="m" font-size="16" letter-spacing="1.4" fill="${FAINT}" text-anchor="middle">${c.count} / ${D.projectTotal} PROJECTS</text>
+  <text x="${cx}" y="${y + 98}" class="o" font-size="27" letter-spacing="-0.6" fill="${INK}" text-anchor="middle">${esc(c.name)}</text>
+  ${lines(cx, y + 130, role, 26, `class="p5" font-size="20" fill="${DIM}" text-anchor="middle"`)}
+  <text x="${cx}" y="${y + 138 + role.length * 26 + 8}" class="m" font-size="20" letter-spacing="0.6" fill="${FAINT}" text-anchor="middle">${c.count}/${D.projectTotal} PROJECTS</text>
 </g>`
   })
   const coreEnd = C0 + Math.ceil(D.core.length / per) * rowH
 
-  /* The shelf: one row a category, a label plate on the left with its
-     kanji set top to bottom, and the tools drifting past on the right. */
-  const E0 = coreEnd + 40
-  const BX = P
-  const BW = W - 2 * P
-  const BT = E0 + 26
-  const PW = 262
-  const RH = 104
-  const RX = BX + PW + 18
-  const RW = BX + BW - 1 - RX
-  const chipH = 48
-  const rows = D.stack.map((s, k) => {
-    const y = BT + k * RH
-    const kj = [...(SHELF[s.category] ?? '道具')]
-    const kx = BX + 44
-    const kTop = y + RH / 2 - (kj.length * 32) / 2 + 26
-    const plateTxt = kj.map((ch, i) => `<text x="${kx}" y="${kTop + i * 32}" class="j" font-size="28" fill="${INK}" text-anchor="middle">${ch}</text>`).join('')
-    const label = wrap(s.category.toUpperCase(), PW - 84 - 14, 16 * 1.08, 'p', 2)
-    const ly = y + RH / 2 - ((label.length - 1) * 21 + 26) / 2 + 6
-    let x = 0
-    let one = ''
-    const cy = y + (RH - chipH) / 2
-    for (const it of s.items) {
-      const w = (it.icon ? 22 + 10 : 0) + textW(it.name, 18) * 1.06 + 30
-      one += `<rect x="${x.toFixed(1)}" y="${cy}" width="${w.toFixed(1)}" height="${chipH}" rx="3" fill="#141414" stroke="rgba(250,250,250,0.14)"/>` +
-        (it.icon ? mark((x + 15).toFixed(1), cy + 13, 22, it.icon) : '') +
-        `<text x="${(x + 15 + (it.icon ? 32 : 0)).toFixed(1)}" y="${cy + 31}" class="p6" font-size="18" fill="${INK}">${esc(it.name)}</text>`
-      x += w + 10
-    }
-    /* Short rows repeat until they outrun the window, so the loop has no
-       empty stretch in it. */
-    const reps = Math.max(1, Math.ceil(RW / x))
-    let content = ''
-    for (let r = 0; r < reps; r++) content += `<g transform="translate(${Math.round(r * x)} 0)">${one}</g>`
-    const len = Math.round(x * reps)
-    return `${k ? `<line x1="${BX}" y1="${y}" x2="${BX + BW}" y2="${y}" stroke="rgba(250,250,250,0.1)"/>` : ''}
-${plateTxt}
-${lines(BX + 84, ly, label, 21, `class="p6" font-size="16" letter-spacing="1" fill="${SOFT}"`)}
-<text x="${BX + 84}" y="${ly + (label.length - 1) * 21 + 26}" class="m" font-size="16" fill="${FAINT}">${s.items.length} TOOLS</text>
-${marquee({ x: RX, y: cy - 4, w: RW, h: chipH + 8, content, len, secs: Math.max(30, Math.round(len / 34)), reverse: k % 2 === 1, fade: 50 })}`
-  })
-  const BH = D.stack.length * RH
-  const H = BT + BH + 64
+  /* Everything past the core lives on the portfolio: one line saying how
+     much more there is, and the way there. The whole panel links to it
+     from the README. */
+  const coreNames = new Set(D.core.map((c) => c.name))
+  const others = new Set(D.stack.flatMap((s) => s.items.map((i) => i.name)).filter((nm) => !coreNames.has(nm))).size
+  let y = coreEnd + 40
+  const rule = `<line x1="${W / 2 - 220}" y1="${y}" x2="${W / 2 + 220}" y2="${y}" stroke="rgba(250,250,250,0.16)"/>`
+  y += 66
+  const label = `<text x="${W / 2 + 3}" y="${y}" class="m" font-size="20" letter-spacing="6" fill="${SOFT}" text-anchor="middle">AND THERE IS MORE</text>`
+  const lede = wrap(`${others}+ other tools across ${D.stack.length} categories, from agents and inference to infrastructure and security, all on the portfolio.`, 860, 24, 'p', 3)
+  y += 54
+  const ledeSvg = lines(W / 2, y, lede, 36, `class="p5" font-size="24" fill="${DIM}" text-anchor="middle"`)
+  y += (lede.length - 1) * 36 + 46
+  const btn = 'SEE EVERYTHING I HAVE SHIPPED WITH'
+  const bw = monoW(btn, 20, 1.6) + 110
+  const bh = 68
+  const bx = W / 2 - bw / 2
+  const button = `<rect x="${bx.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="${bh / 2}" fill="#fafafa" fill-opacity="0.06" stroke="rgba(250,250,250,0.55)" stroke-width="1.5"/>
+<text x="${(bx + 40).toFixed(1)}" y="${y + 41}" class="m" font-size="20" letter-spacing="1.6" fill="${INK}">${btn}</text>
+<g class="nudge"><text x="${(bx + bw - 56).toFixed(1)}" y="${y + 43}" class="p6" font-size="26" fill="${INK}">→</text></g>`
+  y += bh + 50
+  const url = `<text x="${W / 2}" y="${y}" class="m" font-size="20" letter-spacing="1" fill="${FAINT}" text-anchor="middle">mizuuu.vercel.app/#stack</text>`
+  const H = y + 70
 
   const body = `${plate(H, 'stack')}${h.svg}
 ${core.join('\n')}
-<g ${rise(300)}><text x="${P}" y="${E0}" class="m" font-size="16" letter-spacing="5" fill="${SOFT}">EVERYTHING I HAVE SHIPPED WITH</text></g>
-<rect x="${BX}" y="${BT}" width="${BW}" height="${BH}" fill="#0a0a0a" fill-opacity="0.6" stroke="rgba(250,250,250,0.16)"/>
-<rect x="${BX}" y="${BT}" width="${PW}" height="${BH}" fill="#0d0d0d" fill-opacity="0.85"/>
-<line x1="${BX + PW}" y1="${BT}" x2="${BX + PW}" y2="${BT + BH}" stroke="rgba(250,250,250,0.16)"/>
-${rows.join('\n')}`
+<g ${rise(500)}>${rule}${label}${ledeSvg}${button}${url}</g>`
   await save('stack.svg', {
     h: H,
     title: 'What I build with',
-    desc: `Core: ${D.core.map((c) => `${c.name} (${c.count} of ${D.projectTotal} projects)`).join(', ')}. ${D.stack.map((s) => `${s.category}: ${s.items.map((i) => i.name).join(', ')}`).join('. ')}.`,
+    desc: `Core: ${D.core.map((c) => `${c.name} (${c.count} of ${D.projectTotal} projects)`).join(', ')}. ${others}+ other tools across ${D.stack.length} categories on the portfolio.`,
     body,
+    css: `
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+.nudge{animation:nudge 1.8s ease-in-out infinite}
+`,
   })
 }
 
@@ -402,7 +396,7 @@ async function hackathons() {
     const items = D.hackathons.filter((x) => x.sort.startsWith(yr))
     let out = `<g ${rise(150 + i * 80)}>
   <text x="${x0}" y="${top + 50}" class="o" font-size="56" letter-spacing="-2.4" fill="${INK}">${yr}</text>
-  <text x="${x0 + colW}" y="${top + 46}" class="m" font-size="16" letter-spacing="2" fill="${FAINT}" text-anchor="end">${items.length} ${items.length === 1 ? 'ENTRY' : 'ENTRIES'}</text>
+  <text x="${x0 + colW}" y="${top + 46}" class="m" font-size="20" letter-spacing="1.4" fill="${FAINT}" text-anchor="end">${items.length} ${items.length === 1 ? 'ENTRY' : 'ENTRIES'}</text>
   <line x1="${x0}" y1="${top + 80}" x2="${x0 + colW}" y2="${top + 80}" stroke="rgba(250,250,250,0.2)"/>
 </g>`
     let y = top + 114
@@ -414,22 +408,22 @@ async function hackathons() {
         `<rect x="${x0}" y="${y}" width="${colW}" height="${IH}" rx="8" fill="none" stroke="rgba(250,250,250,0.16)"/>`
       if (x.photos > 1) {
         const t = `${x.photos} PHOTOS`
-        const bw = monoW(t, 16, 1) + 24
-        card += `<rect x="${(x0 + colW - 14 - bw).toFixed(1)}" y="${y + IH - 48}" width="${bw.toFixed(1)}" height="34" rx="6" fill="#0a0a0a" fill-opacity="0.85" stroke="rgba(250,250,250,0.28)"/>
-<text x="${(x0 + colW - 14 - bw / 2).toFixed(1)}" y="${y + IH - 25}" class="m" font-size="16" letter-spacing="1" fill="${INK}" text-anchor="middle">${t}</text>`
+        const bw = monoW(t, 20, 0.8) + 26
+        card += `<rect x="${(x0 + colW - 14 - bw).toFixed(1)}" y="${y + IH - 54}" width="${bw.toFixed(1)}" height="40" rx="7" fill="#0a0a0a" fill-opacity="0.85" stroke="rgba(250,250,250,0.28)"/>
+<text x="${(x0 + colW - 14 - bw / 2).toFixed(1)}" y="${y + IH - 27}" class="m" font-size="20" letter-spacing="0.8" fill="${INK}" text-anchor="middle">${t}</text>`
       }
       if (x.rank) card += medal(x0 + 14, y + 14, x.rank)
-      let ty = y + IH + 40
+      let ty = y + IH + 44
       const date = ym(x.sort)
-      card += `<text x="${x0}" y="${ty}" class="m" font-size="16" letter-spacing="1.2" fill="${INK}">${date}<tspan fill="${FAINT}">  ·  ${esc(clip(x.issuer.toUpperCase(), colW - monoW(date, 16, 1.2) - 50, 16 * 1.12, 'm'))}</tspan></text>`
-      const title = wrap(x.title, colW, 27, 'o', 2)
-      ty += 42
-      card += lines(x0, ty, title, 33, `class="o" font-size="27" letter-spacing="-0.8" fill="${INK}"`)
-      ty += (title.length - 1) * 33 + 36
-      const note = wrap(x.note, colW, 19, 'p', 3)
-      card += lines(x0, ty, note, 28, `class="p5" font-size="19" fill="${DIM}"`)
-      ty += (note.length - 1) * 28 + 34
-      card += `<text x="${x0}" y="${ty}" class="p6" font-size="18" fill="${SOFT}">${esc(clip(x.project, colW, 18 * 1.08))}</text>`
+      card += `<text x="${x0}" y="${ty}" class="m" font-size="20" letter-spacing="0.6" fill="${INK}">${date}<tspan fill="${FAINT}"> · ${esc(clip(x.issuer.toUpperCase(), colW - monoW(date, 20, 0.6) - 40, 20 * 1.05, 'm'))}</tspan></text>`
+      const title = wrap(x.title, colW, 28, 'o', 2)
+      ty += 46
+      card += lines(x0, ty, title, 34, `class="o" font-size="28" letter-spacing="-0.8" fill="${INK}"`)
+      ty += (title.length - 1) * 34 + 38
+      const note = wrap(x.note, colW, 21, 'p', 3)
+      card += lines(x0, ty, note, 31, `class="p5" font-size="21" fill="${DIM}"`)
+      ty += (note.length - 1) * 31 + 36
+      card += `<text x="${x0}" y="${ty}" class="p6" font-size="20" fill="${SOFT}">${esc(clip(x.project, colW, 20 * 1.08))}</text>`
       out += `<g ${rise(250 + k * 70)}>${card}</g>`
       y = ty + 64
       k++
@@ -465,68 +459,54 @@ async function certs() {
   /* The sheet: a ruled frame with a zigzag tab at its top left. */
   const FX = 34
   const FY = 56
-  let y = FY + 96
-  const label = `<text x="${W / 2 + 3}" y="${y}" class="m" font-size="16" letter-spacing="6" fill="${SOFT}" text-anchor="middle">CERTIFICATIONS</text>`
-  y += 140
+  let y = FY + 100
+  const label = `<text x="${W / 2 + 3}" y="${y}" class="m" font-size="20" letter-spacing="6" fill="${SOFT}" text-anchor="middle">CERTIFICATIONS</text>`
+  y += 142
   const CS = 140
   const title = `<text x="${W / 2 + 5}" y="${y + 5}" class="o" font-size="${CS}" letter-spacing="${-CS * 0.03}" fill="#3f3f46" text-anchor="middle">CERTIFIED</text>
 <text x="${W / 2}" y="${y}" class="o" font-size="${CS}" letter-spacing="${-CS * 0.03}" fill="${INK}" text-anchor="middle">CERTIFIED</text>`
-  y += 66
-  const word = `<text x="${W / 2 + 9}" y="${y}" class="j" font-size="34" letter-spacing="18" fill="${SOFT}" text-anchor="middle">認定証</text>`
-  y += 36
+  y += 68
+  const word = `<text x="${W / 2 + 9}" y="${y}" class="j" font-size="36" letter-spacing="18" fill="${SOFT}" text-anchor="middle">認定証</text>`
+  y += 38
   const rule = `<line x1="${P}" y1="${y}" x2="${W - P}" y2="${y}" stroke="rgba(250,250,250,0.7)" stroke-width="1.5"/>`
-  const lede = wrap(`${D.certCount} certifications across ${D.certIssuers.length} issuers, newest first. Credential IDs are listed in full — there is no résumé PDF to go looking in.`, 860, 22, 'p', 3)
-  y += 54
-  const ledeSvg = lines(W / 2, y, lede, 34, `class="p5" font-size="22" fill="${DIM}" text-anchor="middle"`)
-  y += (lede.length - 1) * 34 + 72
+  y += 58
+  const lede = `<text x="${W / 2}" y="${y}" class="p5" font-size="24" fill="${DIM}" text-anchor="middle">${D.certCount} certifications across ${D.certIssuers.length} issuers, newest first.</text>`
+  y += 70
 
   /* The cards: a gabled top, the number, the badge, a 証 stamp, then
-     name, issuer and date, and the credential ID in full. */
-  const per = 4
-  const gap = 16
+     the name, and the issuer, date and expiry under it. */
+  const per = 3
+  const gap = 20
   const cw = (W - 2 * P - gap * (per - 1)) / per
-  const PK = 34
-  const IMG = 150
-  const prep = D.certs.map((c) => {
-    const ids = []
-    let cur = 'ID '
-    for (const part of (c.id || '').split(/(?<=-)/)) {
-      if ((cur + part).length > 23 && cur.trim()) { ids.push(cur); cur = '' }
-      cur += part
-    }
-    if (cur.trim() && c.id) ids.push(cur)
-    return { c, name: wrap(c.name, cw - 32, 20, 'o', 3), ids }
-  })
+  const PK = 40
+  const IMG = 176
+  const prep = D.certs.map((c) => ({ c, name: wrap(c.name, cw - 44, 24, 'o', 3) }))
   const nameN = Math.max(...prep.map((p) => p.name.length))
-  const idN = Math.max(...prep.map((p) => p.ids.length))
-  const nameAt = PK + 36 + IMG + 34
-  const ch = nameAt + (nameN - 1) * 25 + 30 + 24 + 22 + (idN - 1) * 22 + 28 + 10
+  const nameAt = PK + 46 + IMG + 42
+  const ch = nameAt + (nameN - 1) * 30 + 40 + 30 + 30
   const top = y
-  const cards = prep.map(({ c, name, ids }, k) => {
+  const cards = prep.map(({ c, name }, k) => {
     const row = Math.floor(k / per)
     const inRow = Math.min(per, D.certs.length - row * per)
     const x = P + (W - 2 * P - inRow * cw - (inRow - 1) * gap) / 2 + (k % per) * (cw + gap)
     const cy = top + row * (ch + gap)
     const ix = x + cw / 2
-    const iy = cy + PK + 36
+    const iy = cy + PK + 46
     const ny = cy + nameAt
-    let my = ny + (nameN - 1) * 25 + 30
-    let out = `<path d="M${x.toFixed(1)} ${cy + PK}L${ix.toFixed(1)} ${cy}L${(x + cw).toFixed(1)} ${cy + PK}V${cy + ch}H${x.toFixed(1)}Z" fill="#0e0e0e" fill-opacity="0.95" stroke="rgba(250,250,250,0.6)" stroke-width="1.2"/>
-<text x="${ix.toFixed(1)}" y="${cy + PK + 20}" class="m" font-size="16" letter-spacing="3" fill="${SOFT}" text-anchor="middle">${pad2(k + 1)}</text>
+    const my = ny + (nameN - 1) * 30 + 40
+    const tx = (x + 22).toFixed(1)
+    const out = `<path d="M${x.toFixed(1)} ${cy + PK}L${ix.toFixed(1)} ${cy}L${(x + cw).toFixed(1)} ${cy + PK}V${cy + ch}H${x.toFixed(1)}Z" fill="#0e0e0e" fill-opacity="0.95" stroke="rgba(250,250,250,0.6)" stroke-width="1.2"/>
+<text x="${ix.toFixed(1)}" y="${cy + PK + 26}" class="m" font-size="20" letter-spacing="3" fill="${SOFT}" text-anchor="middle">${pad2(k + 1)}</text>
 <line x1="${x.toFixed(1)}" y1="${iy}" x2="${(x + cw).toFixed(1)}" y2="${iy}" stroke="rgba(250,250,250,0.22)"/>
-<text data-deco="1" x="${(x + 16).toFixed(1)}" y="${iy + 30}" class="j" font-size="15" fill="${FAINT}">認</text>
-<text data-deco="1" x="${(x + 16).toFixed(1)}" y="${iy + 48}" class="j" font-size="15" fill="${FAINT}">定</text>
-<image href="${img(`cert-${c.badge.replace(/\.\w+$/, '')}`)}" x="${(ix - 58).toFixed(1)}" y="${iy + 16}" width="116" height="116"/>
-<rect x="${(x + cw - 42).toFixed(1)}" y="${iy + IMG - 40}" width="28" height="28" fill="none" stroke="rgba(250,250,250,0.55)"/>
-<text x="${(x + cw - 28).toFixed(1)}" y="${iy + IMG - 19}" class="j" font-size="16" fill="${SOFT}" text-anchor="middle">証</text>
+<text x="${(x + 18).toFixed(1)}" y="${iy + 36}" class="j" font-size="20" fill="${FAINT}">認</text>
+<text x="${(x + 18).toFixed(1)}" y="${iy + 60}" class="j" font-size="20" fill="${FAINT}">定</text>
+<image href="${img(`cert-${c.badge.replace(/\.\w+$/, '')}`)}" x="${(ix - 68).toFixed(1)}" y="${iy + 20}" width="136" height="136"/>
+<rect x="${(x + cw - 52).toFixed(1)}" y="${iy + IMG - 50}" width="34" height="34" fill="none" stroke="rgba(250,250,250,0.55)"/>
+<text x="${(x + cw - 35).toFixed(1)}" y="${iy + IMG - 26}" class="j" font-size="20" fill="${SOFT}" text-anchor="middle">証</text>
 <line x1="${x.toFixed(1)}" y1="${iy + IMG}" x2="${(x + cw).toFixed(1)}" y2="${iy + IMG}" stroke="rgba(250,250,250,0.22)"/>
-${lines((x + 16).toFixed(1), ny, name, 25, `class="o" font-size="20" letter-spacing="-0.3" fill="${INK}"`)}
-<text x="${(x + 16).toFixed(1)}" y="${my}" class="m" font-size="16" fill="${SOFT}">${esc(c.issuer)}<tspan fill="${DIM}"> · ${esc(c.issued)}</tspan></text>`
-    my += 24
-    out += `<text x="${(x + 16).toFixed(1)}" y="${my}" class="m" font-size="16" fill="${FAINT}">${c.expires ? `exp ${esc(c.expires)}` : 'no expiry'}</text>`
-    my += 16
-    out += `<line x1="${(x + 16).toFixed(1)}" y1="${my}" x2="${(x + cw - 16).toFixed(1)}" y2="${my}" stroke="rgba(250,250,250,0.14)"/>`
-    out += lines((x + 16).toFixed(1), my + 28, ids, 22, `class="m" font-size="16" fill="${FAINT}"`)
+${lines(tx, ny, name, 30, `class="o" font-size="24" letter-spacing="-0.4" fill="${INK}"`)}
+<text x="${tx}" y="${my}" class="m" font-size="20" fill="${SOFT}">${esc(c.issuer)}<tspan fill="${DIM}"> · ${esc(c.issued)}</tspan></text>
+<text x="${tx}" y="${my + 30}" class="m" font-size="20" fill="${FAINT}">${c.expires ? `exp ${esc(c.expires)}` : 'no expiry'}</text>`
     return `<g class="pop" style="animation-delay:${200 + k * 60}ms">${out}</g>`
   })
   const FB = top + Math.ceil(D.certs.length / per) * (ch + gap) - gap + 56
@@ -539,10 +519,10 @@ ${lines((x + 16).toFixed(1), ny, name, 25, `class="o" font-size="20" letter-spac
   await save('certs.svg', {
     h: H,
     title: `${D.certCount} certifications`,
-    desc: D.certs.map((c) => `${c.name} (${c.issuer}, ${c.issued}${c.id ? `, ID ${c.id}` : ''})`).join('; '),
+    desc: D.certs.map((c) => `${c.name} (${c.issuer}, ${c.issued})`).join('; '),
     body: `${plate(H, 'certs', { tint: '7,7,7', wash: 0.86 })}${sheet}
 <g ${rise(0)}>${label}${title}${word}${rule}</g>
-<g ${rise(150)}>${ledeSvg}</g>
+<g ${rise(150)}>${lede}</g>
 ${cards.join('\n')}`,
   })
 }
@@ -585,8 +565,8 @@ async function contact() {
   const body = `${plate(H, 'contact', { tint: '7,7,7', wash: 0.42, pool: [0.82, 0.55], rx: 0.72, ry: 0.62, cy: 0.5 })}
 <g ${rise(0)}>
   <text x="${P}" y="104" class="j" font-size="32" fill="${INK}">名刺</text>
-  <text x="${P + 86}" y="100" class="m" font-size="17" letter-spacing="4" fill="${SOFT}">CARD</text>
-  <line x1="${P + 160}" y1="94" x2="${W - P}" y2="94" stroke="rgba(250,250,250,0.22)"/>
+  <text x="${P + 86}" y="100" class="m" font-size="20" letter-spacing="4" fill="${SOFT}">CARD</text>
+  <line x1="${P + 178}" y1="94" x2="${W - P}" y2="94" stroke="rgba(250,250,250,0.22)"/>
 </g>
 ${word('Ambition', 228, INK, 100)}
 ${word('Passion', 318, INK, 200)}

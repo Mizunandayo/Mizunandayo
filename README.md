@@ -11,7 +11,7 @@
 </a>
 
 <a href="https://mizuuu.vercel.app/#stack">
-  <img src="card/stack.svg" alt="What I build with: the core tools by how many projects use them, and everything shipped with, by category" width="100%">
+  <img src="card/stack.svg" alt="What I build with: the core tools by how many projects use them, and a link to everything else on the portfolio" width="100%">
 </a>
 
 <a href="https://mizuuu.vercel.app/#hackathons">

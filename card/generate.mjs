@@ -118,7 +118,6 @@ const face = await avatar()
 /* ── Drawing ── */
 
 const W = 1200
-const H = 600
 const P = 44
 const INK = '#fafafa'
 const DIM = '#a1a1aa'
@@ -133,10 +132,11 @@ const num = (n) => n.toLocaleString('en-US')
 const rise = (ms) => `class="rise" style="animation-delay:${ms}ms"`
 
 /* A mincho pair over a mono word: 貢献 CONTRIBUTIONS. Mincho is set
-   full-width, one em per character, so the word follows exactly. */
+   full-width, one em per character, so the word follows exactly.
+   Nothing on the card is set under 20: GitHub draws it at about 0.7. */
 const kicker = (x, y, jp, en) =>
-  `<text x="${x}" y="${y}" class="j" font-size="18" fill="${INK}">${jp}</text>` +
-  `<text x="${x + jp.length * 18 + 10}" y="${y - 1}" class="m" font-size="16" letter-spacing="1" fill="${DIM}">${en}</text>`
+  `<text x="${x}" y="${y}" class="j" font-size="20" fill="${INK}">${jp}</text>` +
+  `<text x="${x + jp.length * 20 + 10}" y="${y - 1}" class="m" font-size="20" fill="${DIM}">${en}</text>`
 
 const cell = (x, y, w, h) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="rgba(255,255,255,0.025)" stroke="${LINE}"/>`
@@ -183,7 +183,7 @@ function months(x, y, width, height) {
 /* The bar in five greys, then a key laid out by the length of each
    label rather than in equal slots, which a long name overran. JetBrains
    Mono is 0.6em a character, so the widths are exact. */
-function languages(x, y, width) {
+function languages(x, y, width, draw = true) {
   const gap = 3
   const usable = width - gap * (langs.length - 1)
   let at = x
@@ -196,26 +196,26 @@ function languages(x, y, width) {
 
   /* At a size that still reads at README width the key no longer fits
      on one line, so it wraps onto a second. */
-  const FS = 16
+  const FS = 20
   const items = langs.map((l, k) => {
     const label = `${l.name} ${Math.round(l.share * 100)}%`
-    return { l, k, label, w: 12 + 8 + label.length * FS * 0.6 }
+    return { l, k, label, w: 14 + 10 + label.length * FS * 0.6 }
   })
-  const space = 26
+  const space = 28
   let kx = x
-  let ky = y + 30
+  let ky = y + 32
   let key = ''
   for (const { l, k, w } of items) {
     if (kx > x && kx + w > x + width) {
       kx = x
-      ky += 28
+      ky += 34
     }
     key +=
-      `<rect x="${kx.toFixed(1)}" y="${ky}" width="12" height="12" rx="2" fill="${BARS[k]}"/>` +
-      `<text x="${(kx + 20).toFixed(1)}" y="${ky + 12}" class="m" font-size="${FS}" fill="${DIM}">${esc(l.name)} <tspan fill="${FAINT}">${Math.round(l.share * 100)}%</tspan></text>`
+      `<rect x="${kx.toFixed(1)}" y="${ky}" width="14" height="14" rx="2" fill="${BARS[k]}"/>` +
+      `<text x="${(kx + 24).toFixed(1)}" y="${ky + 15}" class="m" font-size="${FS}" fill="${DIM}">${esc(l.name)} <tspan fill="${FAINT}">${Math.round(l.share * 100)}%</tspan></text>`
     kx += w + space
   }
-  return bar + key
+  return draw ? bar + key : ky + 15
 }
 
 const updated = `${part({ day: 'numeric' })} ${part({ month: 'short' }).toUpperCase()} ${YEAR}`
@@ -227,9 +227,17 @@ const R0 = 560
 const R1 = W - P
 const RW = R1 - R0
 const G = 12
-const aW = 360
+const aW = 330
 const bX = R0 + aW + G
 const third = (RW - 2 * G) / 3
+
+/* The languages cell grows with its key, and the card with it; the
+   graph on the left sits level with its foot. */
+const LB = languages(R0 + 20, 456, RW - 40, false) + 28
+const FOOT = LB + 22
+const H = FOOT + 52
+const step = 456 / weeks.length
+const GY = Math.round(LB - 6 * step - step * 0.78)
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
 <title id="t">${esc(user.name || LOGIN)}, ${YEAR} on GitHub</title>
@@ -254,41 +262,41 @@ ${fonts}
 ${brush}
 
 <g ${rise(0)}>
-  <text x="${P}" y="62" class="j" font-size="22" fill="${INK}">年報</text>
-  <text x="${P + 58}" y="60" class="m" font-size="16" letter-spacing="2.4" fill="${DIM}">ANNUAL REPORT</text>
-  <line x1="${P + 252}" y1="55" x2="${R1 - 140}" y2="55" stroke="${LINE}"/>
-  <text x="${R1}" y="60" class="m" font-size="16" letter-spacing="2.4" fill="${DIM}" text-anchor="end">MIZU-${YEAR}</text>
+  <text x="${P}" y="62" class="j" font-size="24" fill="${INK}">年報</text>
+  <text x="${P + 62}" y="60" class="m" font-size="20" letter-spacing="2" fill="${DIM}">ANNUAL REPORT</text>
+  <line x1="${P + 266}" y1="54" x2="${R1 - 148}" y2="54" stroke="${LINE}"/>
+  <text x="${R1}" y="60" class="m" font-size="20" letter-spacing="2" fill="${DIM}" text-anchor="end">MIZU-${YEAR}</text>
 </g>
 
 <g ${rise(80)}>
   ${face ? `<image href="${face}" x="${P}" y="94" width="56" height="56" clip-path="url(#face)" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${P + 28}" y="133" class="j" font-size="30" fill="${INK}" text-anchor="middle">水</text>`}
   <circle cx="${P + 28}" cy="122" r="28.5" fill="none" stroke="${LINE}"/>
-  <text x="${P + 74}" y="117" class="p6" font-size="23" fill="${INK}">${esc(user.name || LOGIN)}</text>
-  <text x="${P + 74}" y="144" class="m" font-size="16" fill="${DIM}">@${esc(LOGIN)}</text>
+  <text x="${P + 74}" y="116" class="p6" font-size="24" fill="${INK}">${esc(user.name || LOGIN)}</text>
+  <text x="${P + 74}" y="146" class="m" font-size="20" fill="${DIM}">@${esc(LOGIN)}</text>
 </g>
 
 <g ${rise(160)}>
   <text x="${P - 4}" y="282" class="o" font-size="118" letter-spacing="-5" fill="${INK}">My</text>
   <text x="${P - 4}" y="388" class="o" font-size="118" letter-spacing="-5" fill="${TAIL}">${YEAR}.</text>
-  <text x="${P}" y="430" class="m" font-size="16" letter-spacing="1.6" fill="${DIM}">${esc(ROLE.toUpperCase())}</text>
+  <text x="${P}" y="432" class="m" font-size="20" letter-spacing="1" fill="${DIM}">${esc(ROLE.toUpperCase())}</text>
 </g>
 
-<g ${rise(240)}>${kicker(P, 470, '草', 'CONTRIBUTION GRAPH')}</g>
-${heatmap(P, 484, 456)}
+<g ${rise(240)}>${kicker(P, Math.max(476, GY - 16), '草', 'CONTRIBUTION GRAPH')}</g>
+${heatmap(P, Math.max(492, GY), 456)}
 
 <g ${rise(120)}>
   ${cell(R0, 92, aW, 160)}
   ${kicker(R0 + 20, 124, '貢献', 'CONTRIBUTIONS')}
   <text x="${R0 + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${num(total)}</text>
-  <text x="${R0 + 20}" y="238" class="p5" font-size="17" fill="${DIM}">${active} active days</text>
+  <text x="${R0 + 20}" y="240" class="p5" font-size="20" fill="${DIM}">${active} active days</text>
 </g>
-${months(R0 + aW - 170, 232, 150, 78)}
+${months(R0 + aW - 140, 232, 124, 78)}
 
 <g ${rise(180)}>
   ${cell(bX, 92, R1 - bX, 160)}
   ${kicker(bX + 20, 124, '連続', 'LONGEST STREAK')}
   <text x="${bX + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${streak}</text>
-  <text x="${bX + 20}" y="238" class="p5" font-size="17" fill="${DIM}">days in a row</text>
+  <text x="${bX + 20}" y="240" class="p5" font-size="20" fill="${DIM}">days in a row</text>
 </g>
 
 <g ${rise(240)}>
@@ -308,15 +316,15 @@ ${months(R0 + aW - 170, 232, 150, 78)}
 </g>
 
 <g ${rise(400)}>
-  ${cell(R0, 396, RW, 146)}
+  ${cell(R0, 396, RW, LB - 396)}
   ${kicker(R0 + 20, 428, '言語', 'LANGUAGES')}
   <text x="${R1 - 20}" y="430" class="p6" font-size="20" fill="${INK}" text-anchor="end">${esc(langs[0]?.name || '')}</text>
   ${languages(R0 + 20, 456, RW - 40)}
 </g>
 
-<line x1="${P}" y1="562" x2="${R1}" y2="562" stroke="${LINE}"/>
-<text x="${P}" y="587" class="m" font-size="16" letter-spacing="1" fill="${DIM}">${SITE}</text>
-<text x="${R1}" y="587" class="m" font-size="16" letter-spacing="1.6" fill="${FAINT}" text-anchor="end">UPDATED ${updated}</text>
+<line x1="${P}" y1="${FOOT}" x2="${R1}" y2="${FOOT}" stroke="${LINE}"/>
+<text x="${P}" y="${FOOT + 30}" class="m" font-size="20" letter-spacing="0.6" fill="${DIM}">${SITE}</text>
+<text x="${R1}" y="${FOOT + 30}" class="m" font-size="20" letter-spacing="1" fill="${FAINT}" text-anchor="end">UPDATED ${updated}</text>
 </svg>
 `
 
