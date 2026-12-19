@@ -2,7 +2,7 @@
   "name": "mizunandayo-profile",
   "private": true,
   "type": "module",
-  "description": "The README's panels and the live Discord card.",
+  "description": "The profile README panels, drawn from the portfolio.",
   "scripts": {
     "assets": "node card/build-assets.mjs",
     "fonts": "node card/build-fonts.mjs",

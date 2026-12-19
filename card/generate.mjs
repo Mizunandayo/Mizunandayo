@@ -135,8 +135,8 @@ const rise = (ms) => `class="rise" style="animation-delay:${ms}ms"`
 /* A mincho pair over a mono word: 貢献 CONTRIBUTIONS. Mincho is set
    full-width, one em per character, so the word follows exactly. */
 const kicker = (x, y, jp, en) =>
-  `<text x="${x}" y="${y}" class="j" font-size="16" fill="${INK}">${jp}</text>` +
-  `<text x="${x + jp.length * 16 + 10}" y="${y - 1}" class="m" font-size="11.5" letter-spacing="2.2" fill="${DIM}">${en}</text>`
+  `<text x="${x}" y="${y}" class="j" font-size="18" fill="${INK}">${jp}</text>` +
+  `<text x="${x + jp.length * 18 + 10}" y="${y - 1}" class="m" font-size="16" letter-spacing="1" fill="${DIM}">${en}</text>`
 
 const cell = (x, y, w, h) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="rgba(255,255,255,0.025)" stroke="${LINE}"/>`
@@ -194,19 +194,25 @@ function languages(x, y, width) {
     at += w + gap
   })
 
-  const FS = 12
+  /* At a size that still reads at README width the key no longer fits
+     on one line, so it wraps onto a second. */
+  const FS = 16
   const items = langs.map((l, k) => {
     const label = `${l.name} ${Math.round(l.share * 100)}%`
-    return { l, k, label, w: 10 + 7 + label.length * FS * 0.6 }
+    return { l, k, label, w: 12 + 8 + label.length * FS * 0.6 }
   })
-  const used = items.reduce((s, i) => s + i.w, 0)
-  const space = items.length > 1 ? Math.min(28, (width - used) / (items.length - 1)) : 0
+  const space = 26
   let kx = x
+  let ky = y + 30
   let key = ''
   for (const { l, k, w } of items) {
+    if (kx > x && kx + w > x + width) {
+      kx = x
+      ky += 28
+    }
     key +=
-      `<rect x="${kx.toFixed(1)}" y="${y + 33}" width="10" height="10" rx="2" fill="${BARS[k]}"/>` +
-      `<text x="${(kx + 17).toFixed(1)}" y="${y + 43}" class="m" font-size="${FS}" fill="${DIM}">${esc(l.name)} <tspan fill="${FAINT}">${Math.round(l.share * 100)}%</tspan></text>`
+      `<rect x="${kx.toFixed(1)}" y="${ky}" width="12" height="12" rx="2" fill="${BARS[k]}"/>` +
+      `<text x="${(kx + 20).toFixed(1)}" y="${ky + 12}" class="m" font-size="${FS}" fill="${DIM}">${esc(l.name)} <tspan fill="${FAINT}">${Math.round(l.share * 100)}%</tspan></text>`
     kx += w + space
   }
   return bar + key
@@ -249,22 +255,22 @@ ${brush}
 
 <g ${rise(0)}>
   <text x="${P}" y="62" class="j" font-size="22" fill="${INK}">年報</text>
-  <text x="${P + 56}" y="60" class="m" font-size="12" letter-spacing="3" fill="${DIM}">ANNUAL REPORT</text>
-  <line x1="${P + 210}" y1="56" x2="${R1 - 112}" y2="56" stroke="${LINE}"/>
-  <text x="${R1}" y="60" class="m" font-size="12" letter-spacing="3" fill="${DIM}" text-anchor="end">MIZU-${YEAR}</text>
+  <text x="${P + 58}" y="60" class="m" font-size="16" letter-spacing="2.4" fill="${DIM}">ANNUAL REPORT</text>
+  <line x1="${P + 252}" y1="55" x2="${R1 - 140}" y2="55" stroke="${LINE}"/>
+  <text x="${R1}" y="60" class="m" font-size="16" letter-spacing="2.4" fill="${DIM}" text-anchor="end">MIZU-${YEAR}</text>
 </g>
 
 <g ${rise(80)}>
   ${face ? `<image href="${face}" x="${P}" y="94" width="56" height="56" clip-path="url(#face)" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${P + 28}" y="133" class="j" font-size="30" fill="${INK}" text-anchor="middle">水</text>`}
   <circle cx="${P + 28}" cy="122" r="28.5" fill="none" stroke="${LINE}"/>
-  <text x="${P + 74}" y="118" class="p6" font-size="21" fill="${INK}">${esc(user.name || LOGIN)}</text>
-  <text x="${P + 74}" y="143" class="m" font-size="13" fill="${DIM}">@${esc(LOGIN)}</text>
+  <text x="${P + 74}" y="117" class="p6" font-size="23" fill="${INK}">${esc(user.name || LOGIN)}</text>
+  <text x="${P + 74}" y="144" class="m" font-size="16" fill="${DIM}">@${esc(LOGIN)}</text>
 </g>
 
 <g ${rise(160)}>
   <text x="${P - 4}" y="282" class="o" font-size="118" letter-spacing="-5" fill="${INK}">My</text>
   <text x="${P - 4}" y="388" class="o" font-size="118" letter-spacing="-5" fill="${TAIL}">${YEAR}.</text>
-  <text x="${P}" y="430" class="m" font-size="12" letter-spacing="2.4" fill="${DIM}">${esc(ROLE.toUpperCase())}</text>
+  <text x="${P}" y="430" class="m" font-size="16" letter-spacing="1.6" fill="${DIM}">${esc(ROLE.toUpperCase())}</text>
 </g>
 
 <g ${rise(240)}>${kicker(P, 470, '草', 'CONTRIBUTION GRAPH')}</g>
@@ -274,7 +280,7 @@ ${heatmap(P, 484, 456)}
   ${cell(R0, 92, aW, 160)}
   ${kicker(R0 + 20, 124, '貢献', 'CONTRIBUTIONS')}
   <text x="${R0 + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${num(total)}</text>
-  <text x="${R0 + 20}" y="238" class="p5" font-size="14" fill="${DIM}">${active} active days</text>
+  <text x="${R0 + 20}" y="238" class="p5" font-size="17" fill="${DIM}">${active} active days</text>
 </g>
 ${months(R0 + aW - 170, 232, 150, 78)}
 
@@ -282,7 +288,7 @@ ${months(R0 + aW - 170, 232, 150, 78)}
   ${cell(bX, 92, R1 - bX, 160)}
   ${kicker(bX + 20, 124, '連続', 'LONGEST STREAK')}
   <text x="${bX + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${streak}</text>
-  <text x="${bX + 20}" y="238" class="p5" font-size="14" fill="${DIM}">days in a row</text>
+  <text x="${bX + 20}" y="238" class="p5" font-size="17" fill="${DIM}">days in a row</text>
 </g>
 
 <g ${rise(240)}>
@@ -305,12 +311,12 @@ ${months(R0 + aW - 170, 232, 150, 78)}
   ${cell(R0, 396, RW, 146)}
   ${kicker(R0 + 20, 428, '言語', 'LANGUAGES')}
   <text x="${R1 - 20}" y="430" class="p6" font-size="20" fill="${INK}" text-anchor="end">${esc(langs[0]?.name || '')}</text>
-  ${languages(R0 + 20, 462, RW - 40)}
+  ${languages(R0 + 20, 456, RW - 40)}
 </g>
 
 <line x1="${P}" y1="562" x2="${R1}" y2="562" stroke="${LINE}"/>
-<text x="${P}" y="585" class="m" font-size="12.5" letter-spacing="1.4" fill="${DIM}">${SITE}</text>
-<text x="${R1}" y="585" class="m" font-size="11.5" letter-spacing="2.2" fill="${FAINT}" text-anchor="end">UPDATED ${updated}</text>
+<text x="${P}" y="587" class="m" font-size="16" letter-spacing="1" fill="${DIM}">${SITE}</text>
+<text x="${R1}" y="587" class="m" font-size="16" letter-spacing="1.6" fill="${FAINT}" text-anchor="end">UPDATED ${updated}</text>
 </svg>
 `
 

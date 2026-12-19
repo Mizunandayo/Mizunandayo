@@ -1,9 +1,14 @@
-/* What every panel shares: the palette, the type, the hairline cells,
-   the brushed 水, and the few moving parts (rolling figures, marquees).
+/* What every panel shares: the portfolio's professional-mode palette
+   and type, its section header, and the few moving parts.
 
    The panels are drawn locally (card/panels.mjs), so this module may
    use a package: subset-font cuts each face down to the characters the
-   panel actually sets, which keeps each file to a few KB of type. */
+   panel actually sets, which keeps each file to a few KB of type.
+
+   Sizes are in the panel's own units. GitHub draws a 1200-wide panel
+   at about 830px, so everything shrinks by roughly 0.7: MIN below is
+   the smallest size that still reads at about 11px there, and the
+   build refuses anything under it. */
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,13 +17,16 @@ import { fileURLToPath } from 'node:url'
 export const here = path.dirname(fileURLToPath(import.meta.url))
 
 export const W = 1200
-export const P = 44
+export const P = 64
+export const MIN = 16
 export const INK = '#fafafa'
+export const SOFT = '#d4d4d8'
 export const DIM = '#a1a1aa'
 export const FAINT = '#71717a'
 export const TAIL = '#82828a'
-export const LINE = 'rgba(250,250,250,0.14)'
-export const GROUND = '#0a0a0b'
+export const LINE = 'rgba(250,250,250,0.12)'
+export const GROUND = '#0a0a0a'
+export const CARD = '#121212'
 export const EASE = 'cubic-bezier(.16,1,.3,1)'
 
 export const esc = (s) =>
@@ -38,8 +46,8 @@ const FACES = [
 
 export const CLASSES = `
 .o{font-family:'Outfit',sans-serif;font-weight:900}
-.p5{font-family:'Poppins','Yu Gothic','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:500}
-.p6{font-family:'Poppins','Yu Gothic','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:600}
+.p5{font-family:'Poppins',sans-serif;font-weight:500}
+.p6{font-family:'Poppins',sans-serif;font-weight:600}
 .m{font-family:'JetBrains Mono',monospace;font-weight:600}
 .j{font-family:'Shippori Mincho','Yu Mincho','Hiragino Mincho ProN',serif;font-weight:800}
 `
@@ -57,14 +65,13 @@ function charsOf(svg) {
 }
 
 let subset
-export async function fontsFor(svg, { sources = path.join(here, '.fontsrc'), only = null } = {}) {
+export async function fontsFor(svg, { sources = path.join(here, '.fontsrc') } = {}) {
   subset ??= (await import('subset-font')).default
   const chars = charsOf(svg)
   const latin = [...chars].filter((c) => !isCJK(c)).join('')
   const cjk = [...chars].filter(isCJK).join('')
   let css = ''
   for (const f of FACES) {
-    if (only && !only.includes(f.family)) continue
     const text = f.cjk ? cjk : latin
     if (!text.trim()) continue
     const out = await subset(fs.readFileSync(path.join(sources, f.file)), text, {
@@ -78,14 +85,14 @@ export async function fontsFor(svg, { sources = path.join(here, '.fontsrc'), onl
   return css
 }
 
-/* Rough advance widths, good enough to wrap and to decide whether a
-   line needs to scroll. Mono is exact; Poppins is measured on average. */
+/* Rough advance widths, good enough to wrap and to fit. Mono is exact;
+   Poppins and Outfit are measured on average. */
 export function textW(s, size, face = 'p') {
   let w = 0
   for (const ch of String(s)) {
     if (isCJK(ch)) w += 1
     else if (face === 'm') w += 0.6
-    else if (face === 'o') w += /[0-9]/.test(ch) ? 0.6 : /[A-Z]/.test(ch) ? 0.68 : 0.56
+    else if (face === 'o') w += ch === ' ' ? 0.22 : /[il.,:;'!|]/.test(ch) ? 0.26 : /[mwMW]/.test(ch) ? 0.82 : /[A-Z]/.test(ch) ? 0.66 : 0.55
     else if (ch === ' ') w += 0.27
     else if (/[il.,:;'|!()\-]/.test(ch)) w += 0.3
     else if (/[mwMW]/.test(ch)) w += 0.88
@@ -95,7 +102,7 @@ export function textW(s, size, face = 'p') {
   return w * size
 }
 
-export function wrap(text, maxW, size, face = 'p', maxLines = 2) {
+export function wrap(text, maxW, size, face = 'p', maxLines = 3) {
   const words = String(text).split(/\s+/)
   const lines = []
   let line = ''
@@ -127,67 +134,50 @@ export function clip(text, maxW, size, face = 'p') {
 
 /* ── Pieces ── */
 
-/* A mincho pair over a mono word: 作品 SELECTED WORK. */
-export const kicker = (x, y, jp, en, size = 16) =>
-  `<text x="${x}" y="${y}" class="j" font-size="${size}" fill="${INK}">${jp}</text>` +
-  `<text x="${x + jp.length * size + 10}" y="${y - 1}" class="m" font-size="${(size * 0.72).toFixed(1)}" letter-spacing="2.2" fill="${DIM}">${esc(en)}</text>`
-
-export const cell = (x, y, w, h, rx = 14) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="rgba(255,255,255,0.025)" stroke="${LINE}"/>`
-
-/* The header every panel opens with: big mincho, mono word, a hairline
-   to the right edge and a serial at the end of it. */
-export function header(jp, en, serial, y = 62) {
-  const x2 = W - P
-  const after = P + jp.length * 22 + 14 + en.length * 12 * 0.6 + en.length * 3 + 18
-  return `<g ${rise(0)}>
-  <text x="${P}" y="${y}" class="j" font-size="22" fill="${INK}">${jp}</text>
-  <text x="${P + jp.length * 22 + 12}" y="${y - 2}" class="m" font-size="12" letter-spacing="3" fill="${DIM}">${esc(en)}</text>
-  <line x1="${after.toFixed(0)}" y1="${y - 6}" x2="${(x2 - serial.length * 10.2 - 18).toFixed(0)}" y2="${y - 6}" stroke="${LINE}"/>
-  <text x="${x2}" y="${y - 2}" class="m" font-size="12" letter-spacing="3" fill="${DIM}" text-anchor="end">${esc(serial)}</text>
-</g>`
-}
-
-/* The two-tone claim, as on the portfolio: first words white, last grey. */
-export const claim = (x, y, a, b, size = 64) =>
-  `<text x="${x}" y="${y}" class="o" font-size="${size}" letter-spacing="${(-size * 0.022).toFixed(1)}" fill="${INK}">${esc(a)}<tspan fill="${TAIL}">${esc(b)}</tspan></text>`
-
 export const frame = (h) =>
-  `<rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="22" fill="${GROUND}" stroke="rgba(250,250,250,0.12)"/>`
+  `<rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="20" fill="${GROUND}" stroke="rgba(250,250,250,0.1)"/>`
 
-export function brush(x, y, size, opacity = 0.07, id = 'brush-mask', cls = '') {
-  return fs
-    .readFileSync(path.join(here, 'brush.svg'), 'utf8')
-    .replace(/^<svg[^>]*>/, `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 1000 1000" opacity="${opacity}"${cls ? ` class="${cls}"` : ''}>`)
-    .replace("id='m'", `id='${id}'`)
-    .replace("<g mask='url(#m)'>", `<g mask='url(#${id})' fill='${INK}'>`)
+/* The portfolio's section header: a small-caps label, the claim in
+   Outfit, and a paragraph under it. Returns its height with it. */
+export function head({ label, claim, tail = '', lede = '', y = 96, x = P, size = 62, ledeW = 760, align = 'start' }) {
+  const anchor = align === 'middle' ? ' text-anchor="middle"' : ''
+  const lines = lede ? wrap(lede, ledeW, 23, 'p', 3) : []
+  let out = `<g ${rise(0)}>
+  <text x="${x}" y="${y}" class="p6" font-size="18" letter-spacing="2.6" fill="${SOFT}"${anchor}>${esc(label.toUpperCase())}</text>
+  <text x="${x}" y="${y + size + 14}" class="o" font-size="${size}" letter-spacing="${(-size * 0.035).toFixed(1)}" fill="${INK}"${anchor}>${esc(claim)}${tail ? `<tspan fill="${TAIL}">${esc(tail)}</tspan>` : ''}</text>
+</g>`
+  let bottom = y + size + 14
+  if (lines.length) {
+    out += `<g ${rise(120)}>${lines.map((l, k) => `<text x="${x}" y="${bottom + 54 + k * 36}" class="p5" font-size="23" fill="${DIM}"${anchor}>${esc(l)}</text>`).join('')}</g>`
+    bottom += 54 + (lines.length - 1) * 36
+  }
+  return { svg: out, bottom }
 }
 
-export const img = (name) =>
-  `data:image/webp;base64,${fs.readFileSync(path.join(here, 'img', `${name}.webp`)).toString('base64')}`
+/* A brand mark from the portfolio's icon set: a 24-unit path. */
+export const mark = (x, y, size, ic) =>
+  ic ? `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${ic.p}" fill="${ic.c}"/></svg>` : ''
+
+export const img = (name) => {
+  const f = path.join(here, 'img', `${name}.webp`)
+  return fs.existsSync(f) ? `data:image/webp;base64,${fs.readFileSync(f).toString('base64')}` : null
+}
 
 /* ── Moving parts ── */
 
 let uid = 0
 export const id = (p) => `${p}${++uid}`
 
-/* A figure that rolls up from 0 to its value, digit by digit, like an
-   odometer settling. Each digit is a clipped strip of 0–9; the strip's
-   own keyframes are emitted once per (size, digit) pair. */
+/* A figure that rolls up from 0 to its value, digit by digit. Each digit
+   is a clipped strip of 0–9 with keyframes of its own length. */
 const rolls = new Map()
-export function roll(x, y, value, size, { fill = INK, delay = 0, anchor = 'start', cls = 'o', adv = 0.62 } = {}) {
+export function roll(x, y, value, size, { fill = INK, delay = 0, cls = 'o', adv = 0.6 } = {}) {
   const s = String(value)
   const step = size * adv
   const lh = Math.round(size * 1.1)
-  const width = s.length * step
-  const x0 = anchor === 'end' ? x - width : anchor === 'middle' ? x - width / 2 : x
   let out = ''
   ;[...s].forEach((ch, k) => {
-    const cx = x0 + k * step + step / 2
-    if (!/[0-9]/.test(ch)) {
-      out += `<text x="${cx.toFixed(1)}" y="${y}" class="${cls}" font-size="${size}" fill="${fill}" text-anchor="middle">${esc(ch)}</text>`
-      return
-    }
+    const cx = x + k * step + step / 2
     const d = Number(ch)
     const name = `r${lh}x${d}`
     rolls.set(name, `@keyframes ${name}{from{transform:translateY(0)}to{transform:translateY(-${d * lh}px)}}`)
@@ -200,16 +190,16 @@ export function roll(x, y, value, size, { fill = INK, delay = 0, anchor = 'start
   })
   return out
 }
-export const rollFrames = () => [...rolls.values()].join('\n')
 
-/* A row that scrolls forever: the content twice, moved left (or right)
-   by exactly one copy's width, so the seam never shows. The second copy
-   is a <use> of the first, so its pictures are embedded once. */
-export function marquee({ x, y, w, h, content, len, secs, reverse = false, fade = 60 }) {
+/* A row that scrolls forever: the content, then a <use> of it one copy's
+   width along, the pair moved left (or right) by that width. */
+const lanes = new Map()
+export function marquee({ x, y, w, h, content, len, secs, reverse = false, fade = 70 }) {
   const m = id('mq')
   const c = id('mc')
   const g = id('mg')
   const body = id('mb')
+  lanes.set(len, `@keyframes mq${len}{from{transform:translateX(0)}to{transform:translateX(-${len}px)}}@keyframes mqr${len}{from{transform:translateX(-${len}px)}to{transform:translateX(0)}}`)
   return `<defs>
   <g id="${body}">${content}</g>
   <linearGradient id="${g}" x1="0" x2="1" y1="0" y2="0">
@@ -221,37 +211,28 @@ export function marquee({ x, y, w, h, content, len, secs, reverse = false, fade 
   <mask id="${m}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${g})"/></mask>
   <clipPath id="${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
 </defs>
-<g mask="url(#${m})" clip-path="url(#${c})"><g style="animation:${reverse ? 'mqr' : 'mq'}${lane(len)} ${secs}s linear infinite">
+<g mask="url(#${m})" clip-path="url(#${c})"><g style="animation:${reverse ? 'mqr' : 'mq'}${len} ${secs}s linear infinite">
   <use href="#${body}" x="${x}"/>
   <use href="#${body}" x="${x + len}"/>
 </g></g>`
 }
-/* Custom properties inside keyframes are not honoured everywhere an SVG
-   image is drawn, so each marquee length gets keyframes of its own. */
-const lanes = new Map()
-export function lane(len) {
-  lanes.set(len, `@keyframes mq${len}{from{transform:translateX(0)}to{transform:translateX(-${len}px)}}@keyframes mqr${len}{from{transform:translateX(-${len}px)}to{transform:translateX(0)}}`)
-  return len
-}
-export const laneFrames = () => [...lanes.values()].join('\n')
 
 export const BASE_CSS = `
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}
-@keyframes breathe{0%,100%{opacity:.05}50%{opacity:.09}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .rise{animation:up .9s ${EASE} both}
-.pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 2.4s ease-out infinite}
-.blink{animation:blink 1.1s steps(1) infinite}
+.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .8s ${EASE} both}
 `
 export const REDUCED = `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`
 
-/* Wraps a drawing in its <svg>, fonts and styles. */
-export async function svgDoc({ h, title, desc, body, css = '' }) {
-  const styles = `${CLASSES}${BASE_CSS}${rollFrames()}\n${laneFrames()}\n${css}\n${REDUCED}`
-  const draft = `<svg>${body}</svg>`
-  const fonts = await fontsFor(draft)
+/* Wraps a drawing in its <svg>, fonts and styles, and refuses any text
+   set smaller than MIN unless it is marked decorative. */
+export async function svgDoc({ name, h, title, desc, body, css = '' }) {
+  const small = [...body.matchAll(/<text(?![^>]*data-deco)[^>]*font-size="([\d.]+)"/g)].map((m) => Number(m[1])).filter((s) => s < MIN)
+  if (small.length) throw new Error(`${name}: text under ${MIN} (${[...new Set(small)].join(', ')})`)
+  const styles = `${CLASSES}${BASE_CSS}${[...rolls.values()].join('\n')}\n${[...lanes.values()].join('\n')}\n${css}\n${REDUCED}`
+  const fonts = await fontsFor(`<svg>${body}</svg>`)
   rolls.clear()
   lanes.clear()
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-labelledby="t d">
