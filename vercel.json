@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "echo 'the function has no dependencies'",
+  "buildCommand": "",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- api vercel.json",
+  "functions": {
+    "api/presence.js": { "maxDuration": 10 }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/presence" },
+    { "source": "/presence.svg", "destination": "/api/presence" }
+  ]
+}

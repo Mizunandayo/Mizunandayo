@@ -1,0 +1,1005 @@
+{
+  "profile": {
+    "name": "Francis Daniel",
+    "alias": "Mizu",
+    "kanji": "水",
+    "role": "Agentic AI Engineer",
+    "tagline": "Agentic AI · LLM Applications · Intelligent Systems",
+    "region": "Bataan, Philippines",
+    "intro": "Agentic systems designed to solve real problems through meaningful solutions and thoughtful technology.",
+    "claim": "Every build brings mastery",
+    "about": [
+      "Agentic AI Engineer building AI-powered applications and scalable software systems. I enjoy transforming ideas into production-ready software through modern web technologies, intelligent systems, and thoughtful system design.",
+      "My experience spans full-stack development, AI-integrated platforms, real-time applications, and secure backend architectures. Through hackathons and personal projects, I continuously explore agentic AI, LLMs, and emerging technologies while building solutions that solve real-world problems.",
+      "My path of growth is by building, and I’m always looking for opportunities to contribute, grow, and create technology that makes a meaningful impact."
+    ],
+    "availability": {
+      "status": "",
+      "headline": "Open to Agentic AI Engineering roles.",
+      "modes": [
+        "On-site",
+        "Hybrid",
+        "Remote"
+      ]
+    },
+    "site": "https://mizuuu.vercel.app",
+    "linkedin": "https://www.linkedin.com/in/francisgenese/"
+  },
+  "projects": [
+    {
+      "slug": "mitsu",
+      "name": "Mitsu",
+      "kanji": "見つ",
+      "tagline": "Touchless window control for Windows",
+      "event": "OpenAI Build Week - Apps for Your Life",
+      "role": "Solo Developer",
+      "award": null,
+      "period": {
+        "start": "2026-07",
+        "end": "2026-07"
+      },
+      "chips": [
+        "Python",
+        "MediaPipe",
+        "GPT-5.6"
+      ],
+      "stats": [
+        {
+          "num": "21-pt",
+          "lbl": "Hand landmark model"
+        },
+        {
+          "num": "100",
+          "lbl": "Automated tests"
+        },
+        {
+          "num": "Mixed",
+          "lbl": "DPI monitor layouts"
+        },
+        {
+          "num": "0",
+          "lbl": "Camera frames uploaded"
+        }
+      ]
+    },
+    {
+      "slug": "minari",
+      "name": "Minari",
+      "kanji": "実成",
+      "tagline": "Autonomous flaky-test resolution for GitLab",
+      "event": "Google Cloud Rapid Agent Hackathon - GitLab",
+      "role": "Solo Developer",
+      "award": null,
+      "period": {
+        "start": "2026-05",
+        "end": "2026-06"
+      },
+      "chips": [
+        "LangGraph",
+        "Gemini 2.5",
+        "Cloud Run"
+      ],
+      "stats": [
+        {
+          "num": "2",
+          "lbl": "Cost-aware model tiers"
+        },
+        {
+          "num": "SSE",
+          "lbl": "Live agent reasoning"
+        },
+        {
+          "num": "AST",
+          "lbl": "Assertion-safe patching"
+        },
+        {
+          "num": "8",
+          "lbl": "Days, solo"
+        }
+      ]
+    },
+    {
+      "slug": "misaki",
+      "name": "Misaki",
+      "kanji": "見先",
+      "tagline": "AI legislative intelligence platform",
+      "event": "Web Data UNLOCKED - Security & Compliance + AI/ML API",
+      "role": "Solo Developer",
+      "award": null,
+      "period": {
+        "start": "2026-05",
+        "end": "2026-06"
+      },
+      "chips": [
+        "Bright Data",
+        "LangGraph",
+        "pgvector"
+      ],
+      "stats": [
+        {
+          "num": "52",
+          "lbl": "Jurisdictions tracked"
+        },
+        {
+          "num": "4",
+          "lbl": "Live data sources"
+        },
+        {
+          "num": "Multi",
+          "lbl": "Provider AI gateway"
+        },
+        {
+          "num": "7",
+          "lbl": "Days, solo"
+        }
+      ]
+    },
+    {
+      "slug": "mirai",
+      "name": "Mirai",
+      "kanji": "ミライ",
+      "tagline": "AI-powered robot arm simulator",
+      "event": "Transforming Enterprise Through AI - Robotics & Simulation",
+      "role": "Solo Developer",
+      "award": null,
+      "period": {
+        "start": "2026-05",
+        "end": "2026-05"
+      },
+      "chips": [
+        "React Three Fiber",
+        "Rapier WASM",
+        "MuJoCo"
+      ],
+      "stats": [
+        {
+          "num": "60",
+          "lbl": "FPS browser physics"
+        },
+        {
+          "num": "4",
+          "lbl": "Hardware export formats"
+        },
+        {
+          "num": "2",
+          "lbl": "Physics engines"
+        },
+        {
+          "num": "8",
+          "lbl": "Days, solo"
+        }
+      ]
+    },
+    {
+      "slug": "miwa",
+      "name": "Miwa",
+      "kanji": "美話",
+      "tagline": "Real-time Japanese voice translation for Discord",
+      "event": "AMD Developer Hackathon 2026 - AI Agents & Agentic Workflows",
+      "role": "Solo Developer",
+      "award": null,
+      "period": {
+        "start": "2026-05",
+        "end": "2026-05"
+      },
+      "chips": [
+        "Tauri v2",
+        "vLLM",
+        "Llama 3.3 70B"
+      ],
+      "stats": [
+        {
+          "num": "2-pass",
+          "lbl": "Translation architecture"
+        },
+        {
+          "num": "70B",
+          "lbl": "Llama 3.3 on MI300X"
+        },
+        {
+          "num": "Multi",
+          "lbl": "Agent reply pipeline"
+        },
+        {
+          "num": "7",
+          "lbl": "Days, solo"
+        }
+      ]
+    },
+    {
+      "slug": "bacsal",
+      "name": "Bacsal Consultancy",
+      "kanji": "事務",
+      "tagline": "Business management & CMS platform",
+      "event": "Internship - Lead Junior Software Engineer",
+      "role": "Lead Junior Software Engineer",
+      "award": null,
+      "period": {
+        "start": "2026-01",
+        "end": "2026-04"
+      },
+      "chips": [
+        "Next.js 16",
+        "Prisma 7",
+        "NextAuth v5"
+      ],
+      "stats": [
+        {
+          "num": "12+",
+          "lbl": "Content entities"
+        },
+        {
+          "num": "72+",
+          "lbl": "Audited actions"
+        },
+        {
+          "num": "3",
+          "lbl": "Permission roles"
+        },
+        {
+          "num": "SSE",
+          "lbl": "Live admin dashboard"
+        }
+      ]
+    },
+    {
+      "slug": "galactic-conquest",
+      "name": "Galactic Conquest",
+      "kanji": "宇宙",
+      "tagline": "Web3 mining strategy game",
+      "event": "RAITE 2025 Hackathon Programming Competition",
+      "role": "UI/UX & Frontend Developer",
+      "award": "🥉 2nd Runner-Up",
+      "period": {
+        "start": "2025-10",
+        "end": "2025-10"
+      },
+      "chips": [
+        "Next.js",
+        "Farcaster SDK",
+        "Smart Contracts"
+      ],
+      "stats": [
+        {
+          "num": "🥉",
+          "lbl": "2nd Runner-Up, RAITE 2025"
+        },
+        {
+          "num": "PvP",
+          "lbl": "Combat + progression"
+        },
+        {
+          "num": "On-chain",
+          "lbl": "Verifiable actions"
+        }
+      ]
+    },
+    {
+      "slug": "hirna",
+      "name": "HirNa!",
+      "kanji": "求人",
+      "tagline": "Smart talent sourcing platform",
+      "event": "Byteforward Hackathon - The Final Pitch",
+      "role": "UI/UX & Frontend Developer · BPSU1 Team",
+      "award": "🥈 1st Runner-Up",
+      "period": {
+        "start": "2025-06",
+        "end": "2025-10"
+      },
+      "chips": [
+        "Firebase",
+        "Google Maps API",
+        "Rev21 Labs"
+      ],
+      "stats": [
+        {
+          "num": "🥈",
+          "lbl": "1st Runner-Up, Byteforward"
+        },
+        {
+          "num": "Final",
+          "lbl": "Advanced to Final Pitch"
+        },
+        {
+          "num": "0",
+          "lbl": "Resumes required"
+        }
+      ]
+    },
+    {
+      "slug": "eye2wear",
+      "name": "Eye2Wear",
+      "kanji": "眼鏡",
+      "tagline": "Optical clinic management system",
+      "event": "Full-Stack Development",
+      "role": "UI/UX & Full-Stack Developer",
+      "award": null,
+      "period": {
+        "start": "2025-02",
+        "end": "2025-10"
+      },
+      "chips": [
+        "MongoDB",
+        "Socket.IO",
+        "Google OAuth"
+      ],
+      "stats": [
+        {
+          "num": "2",
+          "lbl": "Clinics supported"
+        },
+        {
+          "num": "4",
+          "lbl": "Permission roles"
+        },
+        {
+          "num": "RT",
+          "lbl": "Socket.IO messaging"
+        },
+        {
+          "num": "9",
+          "lbl": "Months"
+        }
+      ]
+    }
+  ],
+  "hackathons": [
+    {
+      "title": "OpenAI Build Week Hackathon",
+      "issuer": "OpenAI · DevPost",
+      "date": "Jul 2026",
+      "sort": "2026-07",
+      "placement": null,
+      "rank": null,
+      "note": "Apps for Your Life track — computer vision, built solo in 8 days.",
+      "project": "Mitsu 見つ — Touchless Window Control for Windows"
+    },
+    {
+      "title": "Google Cloud Rapid Agent Hackathon",
+      "issuer": "Google Cloud · DevPost",
+      "date": "May – Jun 2026",
+      "sort": "2026-06",
+      "placement": null,
+      "rank": null,
+      "note": "GitLab track — autonomous flaky-test repair, built solo.",
+      "project": "Minari 実成 — Autonomous Flaky-Test Resolution"
+    },
+    {
+      "title": "Transforming Enterprise Through AI Hackathon",
+      "issuer": "lablab.ai",
+      "date": "Jun 2026",
+      "sort": "2026-06",
+      "placement": null,
+      "rank": null,
+      "note": "Robotics & Simulation track.",
+      "project": "Mirai ミライ — AI-Powered Robot Arm Simulator"
+    },
+    {
+      "title": "Web Data UNLOCKED Hackathon",
+      "issuer": "lablab.ai",
+      "date": "Jun 2026",
+      "sort": "2026-06",
+      "placement": null,
+      "rank": null,
+      "note": "Security & Compliance + AI/ML API track.",
+      "project": "Misaki 見先 — AI Legislative Intelligence Platform"
+    },
+    {
+      "title": "AMD Developer Hackathon",
+      "issuer": "lablab.ai",
+      "date": "Jun 2026",
+      "sort": "2026-06",
+      "placement": null,
+      "rank": null,
+      "note": "AI Agents & Agentic Workflows track, on MI300X.",
+      "project": "Miwa 美話 — Real-Time Discord Voice Translation Overlay"
+    },
+    {
+      "title": "HacKada — AI in UX for Fintech",
+      "issuer": "KadaKareer × Home Credit",
+      "date": "Dec 2025",
+      "sort": "2025-12",
+      "placement": null,
+      "rank": null,
+      "note": "Qualification round — concept only, not built.",
+      "project": "Homie (concept)"
+    },
+    {
+      "title": "RAITE 2025 Hackathon Programming Competition",
+      "issuer": "Regional Assembly on Information Technology Education",
+      "date": "Oct 2025",
+      "sort": "2025-10",
+      "placement": "🥉 2nd Runner-Up",
+      "rank": 3,
+      "note": "National-level programming competition.",
+      "project": "Galactic Conquest — Web3 Mining Strategy Game"
+    },
+    {
+      "title": "Byteforward Hackathon: The Final Pitch",
+      "issuer": "Converge & Rev21 Labs Inc.",
+      "date": "Oct 2025",
+      "sort": "2025-10",
+      "placement": null,
+      "rank": null,
+      "note": "Advanced to the Final Pitch stage.",
+      "project": "HirNa! — Smart Talent Sourcing Platform"
+    },
+    {
+      "title": "Byteforward Hackathon",
+      "issuer": "Converge & Rev21 Labs Inc.",
+      "date": "Jun 2025",
+      "sort": "2025-06",
+      "placement": "🥈 1st Runner-Up",
+      "rank": 2,
+      "note": "First hackathon entered — placed on the first attempt.",
+      "project": "HirNa! — Smart Talent Sourcing Platform"
+    }
+  ],
+  "hackathonCount": 9,
+  "podiumCount": 2,
+  "certs": [
+    {
+      "name": "IT Specialist - Software Development",
+      "issuer": "Certiport",
+      "issued": "Apr 2026",
+      "badge": "it-specialist-software-development.png"
+    },
+    {
+      "name": "Office Specialist: Associate",
+      "issuer": "Microsoft",
+      "issued": "Dec 2025",
+      "badge": "mos-associate.png"
+    },
+    {
+      "name": "Office Specialist: Excel Associate",
+      "issuer": "Microsoft",
+      "issued": "Nov 2025",
+      "badge": "mos-excel.png"
+    },
+    {
+      "name": "Office Specialist: Word Associate",
+      "issuer": "Microsoft",
+      "issued": "Oct 2025",
+      "badge": "mos-word.png"
+    },
+    {
+      "name": "Office Specialist: PowerPoint Associate",
+      "issuer": "Microsoft",
+      "issued": "Oct 2025",
+      "badge": "mos-powerpoint.png"
+    },
+    {
+      "name": "IT Specialist - Network Security",
+      "issuer": "Certiport",
+      "issued": "May 2025",
+      "badge": "it-specialist-network-security.png"
+    },
+    {
+      "name": "IT Specialist - Device Configuration and Management",
+      "issuer": "Certiport",
+      "issued": "Apr 2025",
+      "badge": "it-specialist-device-configuration.png"
+    },
+    {
+      "name": "PMI Project Management Ready™",
+      "issuer": "PMI",
+      "issued": "Dec 2024",
+      "badge": "pmi-project-management-ready.png"
+    },
+    {
+      "name": "IT Specialist - Cybersecurity",
+      "issuer": "Certiport",
+      "issued": "Dec 2024",
+      "badge": "it-specialist-cybersecurity.png"
+    },
+    {
+      "name": "Cyber Threat Management",
+      "issuer": "Cisco",
+      "issued": "Oct 2024",
+      "badge": "cisco-cyber-threat-management.png"
+    },
+    {
+      "name": "IC3 Digital Literacy GS6 Level 1",
+      "issuer": "Certiport",
+      "issued": "May 2024",
+      "badge": "ic3-digital-literacy.png"
+    }
+  ],
+  "certCount": 11,
+  "certIssuers": [
+    "Certiport",
+    "Microsoft",
+    "PMI",
+    "Cisco"
+  ],
+  "experience": [
+    {
+      "kind": "Experience",
+      "note": "Internship",
+      "org": "Bacsal Business Consultancy",
+      "title": "Lead Junior Software Engineer",
+      "period": "Jan 2026 - Apr 2026",
+      "place": "Mariveles, Bataan · Hybrid",
+      "logo": "bacsal.webp",
+      "body": "Led the build of a CPA firm's content, quotation and lead platform, from database schema to production. It now runs the firm's live site.",
+      "tech": [
+        "Next.js 16",
+        "TypeScript",
+        "Prisma 7",
+        "PostgreSQL",
+        "NextAuth v5",
+        "Redis",
+        "Puppeteer",
+        "Vercel"
+      ]
+    },
+    {
+      "kind": "Education",
+      "note": null,
+      "org": "Bataan Peninsula State University",
+      "title": "Network and Web Application",
+      "period": "Aug 2022 - Jul 2026",
+      "place": "Bataan, Philippines",
+      "logo": "bpsu.webp",
+      "body": null,
+      "tech": []
+    }
+  ],
+  "core": [
+    {
+      "name": "React",
+      "role": "Interfaces",
+      "count": 7
+    },
+    {
+      "name": "TypeScript",
+      "role": "Primary language",
+      "count": 6
+    },
+    {
+      "name": "Python",
+      "role": "Services and desktop",
+      "count": 5
+    },
+    {
+      "name": "Tailwind CSS",
+      "role": "Styling systems",
+      "count": 5
+    },
+    {
+      "name": "Next.js",
+      "role": "Full-stack apps",
+      "count": 4
+    },
+    {
+      "name": "FastAPI",
+      "role": "Async APIs",
+      "count": 4
+    },
+    {
+      "name": "Docker",
+      "role": "Containers and deploys",
+      "count": 4
+    },
+    {
+      "name": "Node.js",
+      "role": "APIs and real-time",
+      "count": 3
+    },
+    {
+      "name": "PostgreSQL",
+      "role": "Relational data",
+      "count": 3
+    }
+  ],
+  "stack": [
+    {
+      "category": "Languages",
+      "items": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "Rust",
+        "HTML",
+        "CSS",
+        "SCSS"
+      ]
+    },
+    {
+      "category": "AI & Agents",
+      "items": [
+        "LangGraph",
+        "LangChain",
+        "CrewAI",
+        "MCP Adapters",
+        "OpenAI",
+        "AI/ML API",
+        "Gemini 2.5",
+        "Gemini 2.0 Flash",
+        "gemini-embedding-001",
+        "Llama 3.3 70B",
+        "Qwen2.5 72B",
+        "Langfuse",
+        "Vercel AI SDK",
+        "OpenAI Python"
+      ]
+    },
+    {
+      "category": "GPU & Inference",
+      "items": [
+        "AMD MI300X",
+        "ROCm",
+        "vLLM",
+        "TensorFlow Lite",
+        "AMD Developer Cloud"
+      ]
+    },
+    {
+      "category": "Speech & Language",
+      "items": [
+        "OpenAI Whisper",
+        "gpt-4o-mini-transcribe",
+        "edge-tts",
+        "Google Translate",
+        "pykakasi",
+        "sounddevice"
+      ]
+    },
+    {
+      "category": "Vision & Physics",
+      "items": [
+        "MediaPipe",
+        "OpenCV",
+        "NumPy",
+        "One Euro Filter",
+        "Rapier WASM",
+        "MuJoCo",
+        "Three.js",
+        "FABRIK",
+        "Forward Kinematics"
+      ]
+    },
+    {
+      "category": "Web Data",
+      "items": [
+        "Bright Data MCP Server",
+        "Web Unlocker",
+        "SERP API",
+        "Web Scraper API",
+        "Scraping Browser",
+        "Puppeteer"
+      ]
+    },
+    {
+      "category": "Frontend",
+      "items": [
+        "React",
+        "Next.js",
+        "Vite",
+        "Tauri",
+        "Tailwind CSS",
+        "shadcn/ui",
+        "Radix UI",
+        "Material UI",
+        "Framer Motion",
+        "GSAP",
+        "React Three Fiber",
+        "React Flow",
+        "Jotai",
+        "Zustand",
+        "Immer",
+        "D3.js",
+        "Recharts",
+        "ApexCharts",
+        "React Simple Maps",
+        "Lucide",
+        "Prism",
+        "Poppins",
+        "Axios",
+        "jsPDF",
+        "html2canvas",
+        "LocalStorage",
+        "MiniKit",
+        "Farcaster SDK"
+      ]
+    },
+    {
+      "category": "Backend",
+      "items": [
+        "FastAPI",
+        "Node.js",
+        "Express",
+        "Pydantic",
+        "SQLAlchemy",
+        "Alembic",
+        "asyncpg",
+        "Celery",
+        "Prisma",
+        "NextAuth",
+        "Socket.IO",
+        "sse-starlette",
+        "WebSocket",
+        "Jinja2",
+        "WeasyPrint",
+        "discord.js",
+        "Nodemailer",
+        "Multer",
+        "node-fetch",
+        "CORS",
+        "Firebase Cloud Functions",
+        "Smart Contracts"
+      ]
+    },
+    {
+      "category": "Data & Infrastructure",
+      "items": [
+        "PostgreSQL",
+        "pgvector",
+        "Supabase",
+        "MongoDB",
+        "SQLite",
+        "Qdrant",
+        "Redis",
+        "Firebase",
+        "Docker",
+        "Google Cloud Run",
+        "Secret Manager",
+        "Vercel",
+        "Railway",
+        "Cloudinary",
+        "Cloud Firestore",
+        "Firebase Auth",
+        "Firebase Storage",
+        "Firebase Analytics",
+        "Firebase Hosting"
+      ]
+    },
+    {
+      "category": "Desktop & Native",
+      "items": [
+        "PySide6 · Qt",
+        "pywin32",
+        "ctypes · user32",
+        "screeninfo",
+        "Windows 11",
+        "Pillow",
+        "tomllib"
+      ]
+    },
+    {
+      "category": "APIs & Integrations",
+      "items": [
+        "Google Maps JS API",
+        "Google Places API",
+        "Gmail API",
+        "PhilSMS API",
+        "Rev21Labs Sentiment API"
+      ]
+    },
+    {
+      "category": "Security & Quality",
+      "items": [
+        "JWT",
+        "HMAC",
+        "Google OAuth",
+        "Valibot",
+        "CSP / HSTS",
+        "slowapi",
+        "defusedxml",
+        "SHA-256",
+        "structlog",
+        "Sentry",
+        "pytest",
+        "Vitest",
+        "Ruff",
+        "Black",
+        "ESLint",
+        "Constant-time key",
+        "Stream tokens"
+      ]
+    },
+    {
+      "category": "Tooling",
+      "items": [
+        "Git",
+        "GitHub",
+        "GitLab",
+        "GitLab MCP",
+        "uv",
+        "Hatchling",
+        "tree-sitter",
+        "python-dotenv",
+        "Postman",
+        "Codex",
+        "npm",
+        "Nodemon",
+        "Tailwind CLI",
+        "VS Code",
+        "Firebase CLI",
+        "Firebase Emulator Suite",
+        "language-pack"
+      ]
+    }
+  ],
+  "projectTotal": 9,
+  "anime": [
+    {
+      "id": "evangelion",
+      "jp": "新世紀エヴァンゲリオン",
+      "title": "Neon Genesis Evangelion",
+      "year": "1995",
+      "tags": [
+        "Mecha",
+        "Psychological",
+        "Sci-fi"
+      ]
+    },
+    {
+      "id": "jjk",
+      "jp": "呪術廻戦",
+      "title": "Jujutsu Kaisen",
+      "year": "2020",
+      "tags": [
+        "Dark fantasy",
+        "Action",
+        "Supernatural"
+      ]
+    },
+    {
+      "id": "codegeass",
+      "jp": "コードギアス",
+      "title": "Code Geass",
+      "year": "2006",
+      "tags": [
+        "Mecha",
+        "Political",
+        "Thriller"
+      ]
+    },
+    {
+      "id": "mirainikki",
+      "jp": "未来日記",
+      "title": "Mirai Nikki",
+      "year": "2011",
+      "tags": [
+        "Survival game",
+        "Psychological",
+        "Thriller"
+      ]
+    },
+    {
+      "id": "oshinoko",
+      "jp": "推しの子",
+      "title": "Oshi no Ko",
+      "year": "2023",
+      "tags": [
+        "Drama",
+        "Psychological",
+        "Showbiz"
+      ]
+    },
+    {
+      "id": "fireforce",
+      "jp": "炎炎ノ消防隊",
+      "title": "Fire Force",
+      "year": "2019",
+      "tags": [
+        "Action",
+        "Supernatural",
+        "Shounen"
+      ]
+    },
+    {
+      "id": "seishun",
+      "jp": "青春ブタ野郎",
+      "title": "Seishun Buta Yarou",
+      "year": "2018",
+      "tags": [
+        "Romance",
+        "Supernatural",
+        "Drama"
+      ]
+    },
+    {
+      "id": "rezero",
+      "jp": "リゼロ",
+      "title": "Re:ZERO",
+      "year": "2016",
+      "tags": [
+        "Isekai",
+        "Psychological",
+        "Drama"
+      ]
+    },
+    {
+      "id": "mahou",
+      "jp": "魔法科高校の劣等生",
+      "title": "The Irregular at Magic High School",
+      "year": "2014",
+      "tags": [
+        "Magic",
+        "Sci-fi",
+        "Action"
+      ]
+    },
+    {
+      "id": "gachiakuta",
+      "jp": "ガチアクタ",
+      "title": "Gachiakuta",
+      "year": "2025",
+      "tags": [
+        "Action",
+        "Dark fantasy",
+        "Shounen"
+      ]
+    }
+  ],
+  "games": [
+    "ARC Raiders",
+    "Forza Horizon 6",
+    "日本事故物件監視協会2 -Japan Stigmatized Property-",
+    "Assasins Creed Shadows",
+    "Battlefield 6"
+  ],
+  "gear": [
+    {
+      "kanji": "機",
+      "kind": "Laptop",
+      "maker": "ASUS ROG",
+      "name": "ROG Strix G16"
+    },
+    {
+      "kanji": "鍵",
+      "kind": "Keyboard",
+      "maker": "Attack Shark",
+      "name": "X68 Pro HE"
+    },
+    {
+      "kanji": "鼠",
+      "kind": "Mouse",
+      "maker": "ASUS ROG",
+      "name": "Harpe Ace"
+    },
+    {
+      "kanji": "声",
+      "kind": "Microphone",
+      "maker": "ASUS ROG",
+      "name": "Carnyx"
+    },
+    {
+      "kanji": "画",
+      "kind": "Monitor",
+      "maker": "Xiaomi",
+      "name": "Gaming Monitor G27i"
+    },
+    {
+      "kanji": "耳",
+      "kind": "Earbuds",
+      "maker": "ASUS ROG",
+      "name": "Cetra True Wireless"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "sdpinterlude",
+      "kanji": "間",
+      "title": "SDP Interlude",
+      "artist": "Travis Scott",
+      "cover": "/profile/sdpinterludecover.png"
+    },
+    {
+      "id": "tokyodrift",
+      "kanji": "走",
+      "title": "Tokyo Drift",
+      "artist": "Teriyaki Boyz",
+      "cover": "/profile/tokyodriftcover.webp"
+    },
+    {
+      "id": "nuts",
+      "kanji": "律",
+      "title": "Nuts",
+      "artist": "Lil Peep",
+      "cover": "/profile/nutscover.png"
+    }
+  ]
+}

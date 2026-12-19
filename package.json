@@ -1,0 +1,15 @@
+{
+  "name": "mizunandayo-profile",
+  "private": true,
+  "type": "module",
+  "description": "The README's panels and the live Discord card.",
+  "scripts": {
+    "assets": "node card/build-assets.mjs",
+    "fonts": "node card/build-fonts.mjs",
+    "panels": "node card/panels.mjs",
+    "card": "node card/generate.mjs"
+  },
+  "devDependencies": {
+    "subset-font": "^2.4.0"
+  }
+}

@@ -1,0 +1,6 @@
+# Only the live Discord card is deployed. The panels are served by
+# GitHub straight from the repository.
+card
+.github
+README.md
+package-lock.json
