@@ -1,5 +1,5 @@
-/* What every panel shares: the portfolio's professional-mode palette
-   and type, its section header, and the few moving parts.
+/* What every panel shares: the portfolio's palette and type, personal
+   mode's section plates and centred headers, and the few moving parts.
 
    The panels are drawn locally (card/panels.mjs), so this module may
    use a package: subset-font cuts each face down to the characters the
@@ -72,7 +72,8 @@ export async function fontsFor(svg, { sources = path.join(here, '.fontsrc') } = 
   const cjk = [...chars].filter(isCJK).join('')
   let css = ''
   for (const f of FACES) {
-    const text = f.cjk ? cjk : latin
+    /* The mincho sets the serif headlines too, so it takes Latin as well. */
+    const text = f.cjk ? chars : latin
     if (!text.trim()) continue
     const out = await subset(fs.readFileSync(path.join(sources, f.file)), text, {
       targetFormat: 'woff2',
@@ -152,6 +153,53 @@ export function head({ label, claim, tail = '', lede = '', y = 96, x = P, size =
     bottom += 54 + (lines.length - 1) * 36
   }
   return { svg: out, bottom }
+}
+
+/* A section's photo plate, as personal mode lays it: the picture to
+   cover, a flat wash over it, and a radial pool centred where the copy
+   lands, so the plate shows at the margins and keeps out of the text.
+   Draws the panel's ground and outline too, in place of frame(). */
+export function plate(h, name, { tint = '5,5,5', wash = 0.82, pool = [0.9, 0], rx = 0.7, ry = 0.56, cy = 0.46, stop = 0.74 } = {}) {
+  const c = id('pc')
+  const g = id('pg')
+  const src = img(`bg-${name}`)
+  return `<defs>
+  <clipPath id="${c}"><rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="20"/></clipPath>
+  <radialGradient id="${g}" cx="0.5" cy="${cy}" r="0.5" gradientTransform="translate(0.5 ${cy}) scale(${rx * 2} ${ry * 2}) translate(-0.5 -${cy})">
+    <stop offset="0" stop-color="rgb(${tint})" stop-opacity="${pool[0]}"/>
+    <stop offset="${stop}" stop-color="rgb(${tint})" stop-opacity="${pool[1]}"/>
+  </radialGradient>
+</defs>
+<g clip-path="url(#${c})">
+  <rect width="${W}" height="${h}" fill="rgb(${tint})"/>
+  ${src ? `<image href="${src}" x="0" y="0" width="${W}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` : ''}
+  <rect width="${W}" height="${h}" fill="rgb(${tint})" fill-opacity="${wash}"/>
+  <rect width="${W}" height="${h}" fill="url(#${g})"/>
+</g>
+<rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="20" fill="none" stroke="rgba(250,250,250,0.1)"/>`
+}
+
+/* Personal mode's centred section header: a widely spaced mono label,
+   the section's word in grey mincho, the headline in the mincho's
+   heaviest cut, and a lede under it. */
+export function crest({ label, kanji, lines: hl, lede = '', y = 112, size = 80, ledeW = 860 }) {
+  let out = `<g ${rise(0)}>
+  <text x="${W / 2 + 3}" y="${y}" class="m" font-size="16" letter-spacing="6" fill="${SOFT}" text-anchor="middle">${esc(label.toUpperCase())}</text>
+  <text x="${W / 2 + 11}" y="${y + 68}" class="j" font-size="46" letter-spacing="22" fill="#8b8b92" text-anchor="middle">${esc(kanji)}</text>
+</g>`
+  let by = y + 68 + 34
+  out += `<g ${rise(120)}>`
+  hl.forEach((l, k) => {
+    by += k ? size * 1.02 : size * 0.92
+    out += `<text x="${W / 2}" y="${by.toFixed(0)}" class="j" font-size="${size}" letter-spacing="${(-size * 0.01).toFixed(1)}" fill="${INK}" text-anchor="middle">${esc(l)}</text>`
+  })
+  out += '</g>'
+  if (lede) {
+    const ls = wrap(lede, ledeW, 23, 'p', 3)
+    out += `<g ${rise(220)}>${ls.map((l, k) => `<text x="${W / 2}" y="${(by + 60 + k * 36).toFixed(0)}" class="p5" font-size="23" fill="${DIM}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>`
+    by += 60 + (ls.length - 1) * 36
+  }
+  return { svg: out, bottom: Math.round(by) }
 }
 
 /* A brand mark from the portfolio's icon set: a 24-unit path. */

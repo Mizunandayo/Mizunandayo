@@ -32,7 +32,7 @@ fs.mkdirSync(out, { recursive: true })
 /* ── Data ── */
 
 const { PROFILE, SITE } = await data('profile.js')
-const { ORDERED } = await data('projects.js')
+const { ORDERED, UPCOMING } = await data('projects.js')
 const { HACKATHONS_ORDERED, HACKATHON_COUNT, PODIUM_COUNT, HACKATHON_RECORD } = await data('hackathons.js')
 const { CERTS_ORDERED, CERT_COUNT, CERT_ISSUERS } = await data('certifications.js')
 const { TRACK } = await data('experience.js')
@@ -41,6 +41,12 @@ const { ICONS } = await data('icons.js')
 
 /* The brand mark the portfolio draws beside a tool, when it has one. */
 const icon = (name) => (ICONS[name] ? { c: ICONS[name].c, p: ICONS[name].p } : null)
+
+/* How many pictures a hackathon's gallery holds, cover included: the
+   number the portfolio prints on the cover's badge. */
+const hackDir = (id) => path.join(root, 'src', 'assets', 'hackathons', id)
+const photos = (id) =>
+  fs.existsSync(hackDir(id)) ? fs.readdirSync(hackDir(id)).filter((f) => /\.(png|jpe?g|webp|avif|gif|mp4|webm)$/i.test(f)).length : 0
 
 const snapshot = {
   profile: {
@@ -54,14 +60,15 @@ const snapshot = {
     slug: p.slug, name: p.name, kanji: p.kanji, tagline: p.tagline, event: p.event,
     role: p.role, award: p.award, period: p.period,
   })),
+  upcoming: UPCOMING ? { name: UPCOMING.name, kanji: UPCOMING.kanji, tagline: UPCOMING.tagline.trim() } : null,
   hackathons: HACKATHONS_ORDERED.map((h) => ({
     id: h.id, title: h.title, issuer: h.issuer, date: h.date, sort: h.sort,
-    placement: h.placement || null, rank: h.rank || null, note: h.note, project: h.project,
+    placement: h.placement || null, rank: h.rank || null, note: h.note, project: h.project, photos: photos(h.id),
   })),
   hackathonCount: HACKATHON_COUNT,
   podiumCount: PODIUM_COUNT,
   peakMonth: HACKATHON_RECORD.peakMonth,
-  certs: CERTS_ORDERED.map((c) => ({ name: c.name, issuer: c.issuer, issued: c.issued, expires: c.expires || null, badge: c.badge })),
+  certs: CERTS_ORDERED.map((c) => ({ name: c.name, issuer: c.issuer, issued: c.issued, expires: c.expires || null, badge: c.badge, id: c.id || null })),
   certCount: CERT_COUNT,
   certIssuers: CERT_ISSUERS,
   experience: TRACK.map((t) => ({
@@ -104,9 +111,10 @@ function clean(src) {
 /* A still, fitted to w×h (cropped to fill, from the top, when both are
    given: a screenshot's top is where its headline is). */
 function still(src, name, w, h, q = 86) {
+  /* Width only: never wider than the source, so nothing is blown up. */
   const vf = h
     ? `scale=${w}:${h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w}:${h}:(iw-${w})/2:0`
-    : `scale=${w}:-2:flags=lanczos`
+    : `scale=w='min(${w},iw)':h=-2:flags=lanczos`
   ff(['-i', clean(src), '-frames:v', '1', '-vf', vf, '-pix_fmt', 'yuva420p', '-c:v', 'libwebp',
     '-quality', String(q), '-compression_level', '6', path.join(out, `${name}.webp`)])
 }
@@ -116,11 +124,24 @@ const firstIn = (dir, re = /\.(png|jpe?g|webp)$/i) => {
   return f ? path.join(dir, f) : null
 }
 
-for (const p of ORDERED) still(firstIn(pub(`work/${p.slug}`)), `work-${p.slug}`, 800, 500)
+for (const p of ORDERED) still(firstIn(pub(`work/${p.slug}`)), `work-${p.slug}`, 640, 480)
 for (const h of HACKATHONS_ORDERED) {
-  const cover = firstIn(path.join(root, 'src', 'assets', 'hackathons', h.id), /^cover\./i)
-  if (cover) still(cover, `hack-${h.id}`, 450, 252)
+  const cover = firstIn(hackDir(h.id), /^cover\./i)
+  if (cover) still(cover, `hack-${h.id}`, 640, 360)
 }
+
+/* Each section's backdrop, as personal mode lays it. They sit under an
+   82–90% wash, so a lighter encode costs nothing anyone can see. */
+const PLATES = {
+  work: 'worksbackground.jpg',
+  experience: 'experiencebg.jpg',
+  stack: 'technologybg.jpg',
+  hackathons: 'hackathonsbg.webp',
+  certs: 'certsbg.jpg',
+  contact: 'contactsection.webp',
+}
+for (const [k, f] of Object.entries(PLATES)) still(pub(`profile/${f}`), `bg-${k}`, 1200, 0, 72)
+still(pub('profile/katana.webp'), 'katana', 180, 0, 90)
 for (const c of CERTS_ORDERED) still(pub(`certs/${c.badge}`), `cert-${c.badge.replace(/\.\w+$/, '')}`, 200)
 for (const t of TRACK) if (t.logo) still(pub(`orgs/${t.logo}`), `org-${t.logo.replace(/\.\w+$/, '')}`, 200)
 

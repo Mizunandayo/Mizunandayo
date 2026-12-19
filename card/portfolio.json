@@ -141,6 +141,11 @@
       }
     }
   ],
+  "upcoming": {
+    "name": "Haru",
+    "kanji": "春",
+    "tagline": "Lets you build a unique online presence"
+  },
   "hackathons": [
     {
       "id": "openai-build-week",
@@ -151,7 +156,8 @@
       "placement": null,
       "rank": null,
       "note": "Apps for Your Life track — computer vision, built solo in 8 days.",
-      "project": "Mitsu 見つ — Touchless Window Control for Windows"
+      "project": "Mitsu 見つ — Touchless Window Control for Windows",
+      "photos": 4
     },
     {
       "id": "google-cloud-rapid-agent",
@@ -162,7 +168,8 @@
       "placement": null,
       "rank": null,
       "note": "GitLab track — autonomous flaky-test repair, built solo.",
-      "project": "Minari 実成 — Autonomous Flaky-Test Resolution"
+      "project": "Minari 実成 — Autonomous Flaky-Test Resolution",
+      "photos": 3
     },
     {
       "id": "transforming-enterprise-ai",
@@ -173,7 +180,8 @@
       "placement": null,
       "rank": null,
       "note": "Robotics & Simulation track.",
-      "project": "Mirai ミライ — AI-Powered Robot Arm Simulator"
+      "project": "Mirai ミライ — AI-Powered Robot Arm Simulator",
+      "photos": 5
     },
     {
       "id": "web-data-unlocked",
@@ -184,7 +192,8 @@
       "placement": null,
       "rank": null,
       "note": "Security & Compliance + AI/ML API track.",
-      "project": "Misaki 見先 — AI Legislative Intelligence Platform"
+      "project": "Misaki 見先 — AI Legislative Intelligence Platform",
+      "photos": 5
     },
     {
       "id": "amd-developer",
@@ -195,7 +204,8 @@
       "placement": null,
       "rank": null,
       "note": "AI Agents & Agentic Workflows track, on MI300X.",
-      "project": "Miwa 美話 — Real-Time Discord Voice Translation Overlay"
+      "project": "Miwa 美話 — Real-Time Discord Voice Translation Overlay",
+      "photos": 5
     },
     {
       "id": "hackada-2025",
@@ -206,7 +216,8 @@
       "placement": null,
       "rank": null,
       "note": "Qualification round — concept only, not built.",
-      "project": "Homie (concept)"
+      "project": "Homie (concept)",
+      "photos": 2
     },
     {
       "id": "raite-2025",
@@ -217,7 +228,8 @@
       "placement": "🥉 2nd Runner-Up",
       "rank": 3,
       "note": "National-level programming competition.",
-      "project": "Galactic Conquest — Web3 Mining Strategy Game"
+      "project": "Galactic Conquest — Web3 Mining Strategy Game",
+      "photos": 4
     },
     {
       "id": "byteforward-final-pitch",
@@ -228,7 +240,8 @@
       "placement": null,
       "rank": null,
       "note": "Advanced to the Final Pitch stage.",
-      "project": "HirNa! — Smart Talent Sourcing Platform"
+      "project": "HirNa! — Smart Talent Sourcing Platform",
+      "photos": 5
     },
     {
       "id": "byteforward-2025",
@@ -239,7 +252,8 @@
       "placement": "🥈 1st Runner-Up",
       "rank": 2,
       "note": "First hackathon entered — placed on the first attempt.",
-      "project": "HirNa! — Smart Talent Sourcing Platform"
+      "project": "HirNa! — Smart Talent Sourcing Platform",
+      "photos": 6
     }
   ],
   "hackathonCount": 9,
@@ -251,77 +265,88 @@
       "issuer": "Certiport",
       "issued": "Apr 2026",
       "expires": "Apr 2031",
-      "badge": "it-specialist-software-development.png"
+      "badge": "it-specialist-software-development.png",
+      "id": "e75904b1-498e-4cad-a22b-eaea1a77b739"
     },
     {
       "name": "Office Specialist: Associate",
       "issuer": "Microsoft",
       "issued": "Dec 2025",
       "expires": "Nov 2030",
-      "badge": "mos-associate.png"
+      "badge": "mos-associate.png",
+      "id": "b958badc-7243-4a0c-986d-4ec2a62272cb"
     },
     {
       "name": "Office Specialist: Excel Associate",
       "issuer": "Microsoft",
       "issued": "Nov 2025",
       "expires": "Nov 2030",
-      "badge": "mos-excel.png"
+      "badge": "mos-excel.png",
+      "id": "acba31df-08a2-404c-98ed-636c3a74eefd"
     },
     {
       "name": "Office Specialist: Word Associate",
       "issuer": "Microsoft",
       "issued": "Oct 2025",
       "expires": "Oct 2030",
-      "badge": "mos-word.png"
+      "badge": "mos-word.png",
+      "id": "711ea235-9476-4556-9dbe-a71faa803880"
     },
     {
       "name": "Office Specialist: PowerPoint Associate",
       "issuer": "Microsoft",
       "issued": "Oct 2025",
       "expires": "Oct 2030",
-      "badge": "mos-powerpoint.png"
+      "badge": "mos-powerpoint.png",
+      "id": "360f9dc8-e22f-4ef7-8d92-718ce71443f3"
     },
     {
       "name": "IT Specialist - Network Security",
       "issuer": "Certiport",
       "issued": "May 2025",
       "expires": null,
-      "badge": "it-specialist-network-security.png"
+      "badge": "it-specialist-network-security.png",
+      "id": "b2316b31-94b3-4e95-8b49-8fe23f5f26ee"
     },
     {
       "name": "IT Specialist - Device Configuration and Management",
       "issuer": "Certiport",
       "issued": "Apr 2025",
       "expires": null,
-      "badge": "it-specialist-device-configuration.png"
+      "badge": "it-specialist-device-configuration.png",
+      "id": "0948ec02-ef98-406d-8c21-3a54a630c4f1"
     },
     {
       "name": "PMI Project Management Ready™",
       "issuer": "PMI",
       "issued": "Dec 2024",
       "expires": null,
-      "badge": "pmi-project-management-ready.png"
+      "badge": "pmi-project-management-ready.png",
+      "id": "7497920d-1715-48cf-a281-a26b6d767413"
     },
     {
       "name": "IT Specialist - Cybersecurity",
       "issuer": "Certiport",
       "issued": "Dec 2024",
       "expires": null,
-      "badge": "it-specialist-cybersecurity.png"
+      "badge": "it-specialist-cybersecurity.png",
+      "id": "803bd7f5-cb6b-4f9f-8f5e-87defca54f94"
     },
     {
       "name": "Cyber Threat Management",
       "issuer": "Cisco",
       "issued": "Oct 2024",
       "expires": null,
-      "badge": "cisco-cyber-threat-management.png"
+      "badge": "cisco-cyber-threat-management.png",
+      "id": "a9f11e40-263e-4647-9483-2f275133e8df"
     },
     {
       "name": "IC3 Digital Literacy GS6 Level 1",
       "issuer": "Certiport",
       "issued": "May 2024",
       "expires": null,
-      "badge": "ic3-digital-literacy.png"
+      "badge": "ic3-digital-literacy.png",
+      "id": "c48eefed-8236-4df7-afab-60bb8c82c794"
     }
   ],
   "certCount": 11,
