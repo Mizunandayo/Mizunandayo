@@ -1,0 +1,33 @@
+# Redraws card/wrapped.svg once a day with the latest numbers, and on
+# demand from the Actions tab. Commits only when the card changed.
+name: Annual report card
+
+on:
+  schedule:
+    - cron: "0 16 * * *" # 00:00 in Manila
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Draw the card
+        env:
+          # A read-only personal token lets private repositories count
+          # towards stars and languages; without it, public ones only.
+          GITHUB_TOKEN: ${{ secrets.CARD_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node card/generate.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add card/wrapped.svg
+          git diff --cached --quiet || git commit -m "chore: refresh annual report card"
+          git push
