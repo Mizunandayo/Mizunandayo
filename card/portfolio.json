@@ -156,8 +156,7 @@
       "placement": null,
       "rank": null,
       "note": "Apps for Your Life track — computer vision, built solo in 8 days.",
-      "project": "Mitsu 見つ — Touchless Window Control for Windows",
-      "photos": 4
+      "project": "Mitsu 見つ — Touchless Window Control for Windows"
     },
     {
       "id": "google-cloud-rapid-agent",
@@ -168,8 +167,7 @@
       "placement": null,
       "rank": null,
       "note": "GitLab track — autonomous flaky-test repair, built solo.",
-      "project": "Minari 実成 — Autonomous Flaky-Test Resolution",
-      "photos": 3
+      "project": "Minari 実成 — Autonomous Flaky-Test Resolution"
     },
     {
       "id": "transforming-enterprise-ai",
@@ -180,8 +178,7 @@
       "placement": null,
       "rank": null,
       "note": "Robotics & Simulation track.",
-      "project": "Mirai ミライ — AI-Powered Robot Arm Simulator",
-      "photos": 5
+      "project": "Mirai ミライ — AI-Powered Robot Arm Simulator"
     },
     {
       "id": "web-data-unlocked",
@@ -192,8 +189,7 @@
       "placement": null,
       "rank": null,
       "note": "Security & Compliance + AI/ML API track.",
-      "project": "Misaki 見先 — AI Legislative Intelligence Platform",
-      "photos": 5
+      "project": "Misaki 見先 — AI Legislative Intelligence Platform"
     },
     {
       "id": "amd-developer",
@@ -204,8 +200,7 @@
       "placement": null,
       "rank": null,
       "note": "AI Agents & Agentic Workflows track, on MI300X.",
-      "project": "Miwa 美話 — Real-Time Discord Voice Translation Overlay",
-      "photos": 5
+      "project": "Miwa 美話 — Real-Time Discord Voice Translation Overlay"
     },
     {
       "id": "hackada-2025",
@@ -216,8 +211,7 @@
       "placement": null,
       "rank": null,
       "note": "Qualification round — concept only, not built.",
-      "project": "Homie (concept)",
-      "photos": 2
+      "project": "Homie (concept)"
     },
     {
       "id": "raite-2025",
@@ -228,8 +222,7 @@
       "placement": "🥉 2nd Runner-Up",
       "rank": 3,
       "note": "National-level programming competition.",
-      "project": "Galactic Conquest — Web3 Mining Strategy Game",
-      "photos": 4
+      "project": "Galactic Conquest — Web3 Mining Strategy Game"
     },
     {
       "id": "byteforward-final-pitch",
@@ -240,8 +233,7 @@
       "placement": null,
       "rank": null,
       "note": "Advanced to the Final Pitch stage.",
-      "project": "HirNa! — Smart Talent Sourcing Platform",
-      "photos": 5
+      "project": "HirNa! — Smart Talent Sourcing Platform"
     },
     {
       "id": "byteforward-2025",
@@ -252,8 +244,7 @@
       "placement": "🥈 1st Runner-Up",
       "rank": 2,
       "note": "First hackathon entered — placed on the first attempt.",
-      "project": "HirNa! — Smart Talent Sourcing Platform",
-      "photos": 6
+      "project": "HirNa! — Smart Talent Sourcing Platform"
     }
   ],
   "hackathonCount": 9,

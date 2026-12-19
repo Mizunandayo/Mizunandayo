@@ -138,6 +138,9 @@ const kicker = (x, y, jp, en) =>
   `<text x="${x}" y="${y}" class="j" font-size="20" fill="${INK}">${jp}</text>` +
   `<text x="${x + jp.length * 20 + 10}" y="${y - 1}" class="m" font-size="20" fill="${DIM}">${en}</text>`
 
+/* The stat cells' heading: the mono word alone. */
+const label = (x, y, en) => `<text x="${x}" y="${y - 1}" class="m" font-size="20" letter-spacing="1" fill="${DIM}">${en}</text>`
+
 const cell = (x, y, w, h) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="rgba(255,255,255,0.025)" stroke="${LINE}"/>`
 
@@ -286,7 +289,7 @@ ${heatmap(P, Math.max(492, GY), 456)}
 
 <g ${rise(120)}>
   ${cell(R0, 92, aW, 160)}
-  ${kicker(R0 + 20, 124, '貢献', 'CONTRIBUTIONS')}
+  ${label(R0 + 20, 124, 'CONTRIBUTIONS')}
   <text x="${R0 + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${num(total)}</text>
   <text x="${R0 + 20}" y="240" class="p5" font-size="20" fill="${DIM}">${active} active days</text>
 </g>
@@ -294,30 +297,30 @@ ${months(R0 + aW - 140, 232, 124, 78)}
 
 <g ${rise(180)}>
   ${cell(bX, 92, R1 - bX, 160)}
-  ${kicker(bX + 20, 124, '連続', 'LONGEST STREAK')}
+  ${label(bX + 20, 124, 'LONGEST STREAK')}
   <text x="${bX + 16}" y="214" class="o" font-size="84" letter-spacing="-3" fill="${INK}">${streak}</text>
   <text x="${bX + 20}" y="240" class="p5" font-size="20" fill="${DIM}">days in a row</text>
 </g>
 
 <g ${rise(240)}>
   ${cell(R0, 264, third, 120)}
-  ${kicker(R0 + 20, 296, '月', 'BEST MONTH')}
+  ${label(R0 + 20, 296, 'BEST MONTH')}
   <text x="${R0 + 18}" y="358" class="o" font-size="46" letter-spacing="-1.5" fill="${INK}">${esc(bestMonth.slice(0, 3))}</text>
 </g>
 <g ${rise(290)}>
   ${cell(R0 + third + G, 264, third, 120)}
-  ${kicker(R0 + third + G + 20, 296, '曜', 'BEST DAY')}
+  ${label(R0 + third + G + 20, 296, 'BEST DAY')}
   <text x="${R0 + third + G + 18}" y="358" class="o" font-size="46" letter-spacing="-1.5" fill="${INK}">${esc(bestDay)}</text>
 </g>
 <g ${rise(340)}>
   ${cell(R0 + 2 * (third + G), 264, third, 120)}
-  ${kicker(R0 + 2 * (third + G) + 20, 296, '星', 'STARS')}
+  ${label(R0 + 2 * (third + G) + 20, 296, 'STARS')}
   <text x="${R0 + 2 * (third + G) + 18}" y="358" class="o" font-size="46" letter-spacing="-1.5" fill="${INK}">${num(stars)}</text>
 </g>
 
 <g ${rise(400)}>
   ${cell(R0, 396, RW, LB - 396)}
-  ${kicker(R0 + 20, 428, '言語', 'LANGUAGES')}
+  ${label(R0 + 20, 428, 'LANGUAGES')}
   <text x="${R1 - 20}" y="430" class="p6" font-size="20" fill="${INK}" text-anchor="end">${esc(langs[0]?.name || '')}</text>
   ${languages(R0 + 20, 456, RW - 40)}
 </g>

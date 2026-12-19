@@ -42,11 +42,7 @@ const { ICONS } = await data('icons.js')
 /* The brand mark the portfolio draws beside a tool, when it has one. */
 const icon = (name) => (ICONS[name] ? { c: ICONS[name].c, p: ICONS[name].p } : null)
 
-/* How many pictures a hackathon's gallery holds, cover included: the
-   number the portfolio prints on the cover's badge. */
 const hackDir = (id) => path.join(root, 'src', 'assets', 'hackathons', id)
-const photos = (id) =>
-  fs.existsSync(hackDir(id)) ? fs.readdirSync(hackDir(id)).filter((f) => /\.(png|jpe?g|webp|avif|gif|mp4|webm)$/i.test(f)).length : 0
 
 const snapshot = {
   profile: {
@@ -63,7 +59,7 @@ const snapshot = {
   upcoming: UPCOMING ? { name: UPCOMING.name, kanji: UPCOMING.kanji, tagline: UPCOMING.tagline.trim() } : null,
   hackathons: HACKATHONS_ORDERED.map((h) => ({
     id: h.id, title: h.title, issuer: h.issuer, date: h.date, sort: h.sort,
-    placement: h.placement || null, rank: h.rank || null, note: h.note, project: h.project, photos: photos(h.id),
+    placement: h.placement || null, rank: h.rank || null, note: h.note, project: h.project,
   })),
   hackathonCount: HACKATHON_COUNT,
   podiumCount: PODIUM_COUNT,

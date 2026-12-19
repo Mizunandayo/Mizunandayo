@@ -2,9 +2,9 @@
    pictures in card/img/, the way the portfolio's personal mode lays each
    section out, over that section's own photo plate:
 
-     work.svg        作品, the nine plates under the torii
-     experience.svg  履歴, the two hanging scrolls
-     stack.svg       道具箱, the core tools and the labelled shelf
+     work.svg        作品, the nine project cards
+     experience.svg  履歴, experience and education
+     stack.svg       道具箱, the core tools and the way to the rest
      hackathons.svg  挑戦, two years either side of the katana
      certs.svg       認定証, the framed sheet of badges
      contact.svg     名刺, Ambition, Passion, Discipline.
@@ -25,7 +25,6 @@ import {
 
 const D = JSON.parse(fs.readFileSync(path.join(here, 'portfolio.json'), 'utf8'))
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-const MONTH = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER']
 const ym = (s) => `${MON[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`
 const pad2 = (n) => String(n).padStart(2, '0')
 /* Podium places as the portfolio words them, with the medal's kanji. */
@@ -36,16 +35,6 @@ const SHELF = {
   'Languages': '言語', 'AI & Agents': '知能', 'GPU & Inference': '演算', 'Speech & Language': '音声',
   'Vision & Physics': '視覚', 'Web Data': '採取', 'Frontend': '表', 'Backend': '裏',
   'Data & Infrastructure': '基盤', 'Security & Quality': '守護', 'Tooling': '道具',
-}
-
-/* The work cards' date, as the portfolio prints it: JULY 2026,
-   MAY – JUNE 2026, OCTOBER 2025 – APRIL 2026. */
-function period({ start, end }) {
-  const [y0, m0] = [start.slice(0, 4), MONTH[Number(start.slice(5, 7)) - 1]]
-  const [y1, m1] = [end.slice(0, 4), MONTH[Number(end.slice(5, 7)) - 1]]
-  if (start === end) return `${m1} ${y1}`
-  if (y0 === y1) return `${m0} – ${m1} ${y1}`
-  return `${m0} ${y0} – ${m1} ${y1}`
 }
 
 async function save(name, doc) {
@@ -83,46 +72,46 @@ async function work() {
   const pad = 24
   const tw = cw - 2 * pad
 
-  /* The card as personal mode draws it: the screenshot at the top,
-     fading into the card, and the details at the foot. Every card is as
-     tall as the fullest one and the event lines sit on the name, so the
-     names line up across a row. */
+  /* The card: the screenshot fading into the card, then three lines of
+     copy and nothing else: the name, where it was built, what it does.
+     Every card keeps the same slots, so the rows line up. */
   const EV = 20
-  const EL = 27
+  const EL = 28
   const TG = 22
-  const TL = 30
+  const TL = 31
   const prep = D.projects.map((p) => ({
     p,
-    ev: wrap(`${p.event.replace(/ - /g, ' – ').toUpperCase()} · ${period(p.period)}`, tw * (0.6 * EV) / (0.6 * EV + 0.6), EV, 'm', 4),
-    tag: wrap(p.tagline, tw, TG, 'p', 3),
+    /* The event's own name, without the track or role after the dash. */
+    ev: wrap(p.event.split(' - ')[0], tw, EV, 'p', 2),
+    tag: wrap(p.tagline, tw, TG, 'p', 2),
   }))
   const evN = Math.max(...prep.map((c) => c.ev.length))
   const tgN = Math.max(...prep.map((c) => c.tag.length))
-  const textTop = ih + 48
-  const nameAt = textTop + 20 + (evN - 1) * EL + 52
-  const ch = nameAt + 42 + (tgN - 1) * TL + 34
+  const nameAt = ih + 54
+  const evAt = nameAt + 38
+  const tagAt = evAt + (evN - 1) * EL + 44
+  const ch = tagAt + (tgN - 1) * TL + 38
   const fade = id('wf')
 
   function card({ p, ev, tag }, x, y, k) {
     const c = id('wc')
     const rank = rankOf(p.award)
-    const nameY = y + nameAt
     /* A long name steps down until its kanji still fits beside it. */
     let ns = 32
     while (ns > 24 && textW(p.name, ns, 'o') + 12 + [...p.kanji].length * Math.max(20, ns * 0.7) > tw) ns--
     const X = x.toFixed(1)
     const tx = (x + pad).toFixed(1)
-    return `<g ${rise(250 + k * 70)}>
-  <rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="4" fill="#131313" fill-opacity="0.96"/>
-  <clipPath id="${c}"><rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" rx="4"/></clipPath>
+    return `<g ${rise(150 + k * 70)}>
+  <rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="6" fill="#131313" fill-opacity="0.96"/>
+  <clipPath id="${c}"><rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" rx="6"/></clipPath>
   <g clip-path="url(#${c})">
     <image class="kb" style="animation-delay:-${(k * 2.3).toFixed(1)}s" href="${img(`work-${p.slug}`)}" x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" preserveAspectRatio="xMidYMin slice"/>
     <rect x="${X}" y="${y}" width="${cw.toFixed(1)}" height="${ih}" fill="url(#${fade})"/>
   </g>
   ${rank ? medal(x + cw - 14, y + 14, rank, 'end') : ''}
-  ${lines(tx, y + textTop + 20 + (evN - ev.length) * EL, ev, EL, `class="m" font-size="${EV}" letter-spacing="0.6" fill="${FAINT}"`)}
-  <text x="${tx}" y="${nameY}" class="o" font-size="${ns}" letter-spacing="${(-ns * 0.027).toFixed(1)}" fill="${INK}">${esc(p.name)}<tspan dx="12" class="j" font-size="${Math.max(20, Math.round(ns * 0.7))}" fill="${TAIL}" letter-spacing="0">${esc(p.kanji)}</tspan></text>
-  ${lines(tx, nameY + 42, tag, TL, `class="p5" font-size="${TG}" fill="${DIM}"`)}
+  <text x="${tx}" y="${y + nameAt}" class="o" font-size="${ns}" letter-spacing="${(-ns * 0.027).toFixed(1)}" fill="${INK}">${esc(p.name)}<tspan dx="12" class="j" font-size="${Math.max(20, Math.round(ns * 0.7))}" fill="${TAIL}" letter-spacing="0">${esc(p.kanji)}</tspan></text>
+  ${lines(tx, y + evAt, ev, EL, `class="p5" font-size="${EV}" fill="${FAINT}"`)}
+  ${lines(tx, y + tagAt, tag, TL, `class="p5" font-size="${TG}" fill="${SOFT}"`)}
 </g>`
   }
 
@@ -137,36 +126,12 @@ async function work() {
   <text x="${W / 2 + 2}" y="${MY + 36}" class="m" font-size="20" letter-spacing="4" fill="${SOFT}" text-anchor="middle">SELECTED WORK</text>
   <text x="${W - P}" y="${MY + 10}" class="m" font-size="20" letter-spacing="0.2" fill="${SOFT}" text-anchor="end">${esc(l2)}</text>
   <line x1="${W / 2 + 124}" y1="${MY + 30}" x2="${W - P}" y2="${MY + 30}" stroke="rgba(250,250,250,0.5)" stroke-width="1.5"/>
-</g>`
-
-  /* The torii over the spread, drawn in the portfolio's own 100×34 units
-     and mapped onto the grid: kasagi, shimaki, nuki, the strut, and the
-     pillar heads, the pillars fading out as they reach the plates. */
-  const TY = MY + 96
-  const HH = 140
-  const GT = TY + HH + 40
-  const T = (u, v) => `${(P + (u / 100) * (W - 2 * P)).toFixed(1)} ${(TY + (v / 34) * HH).toFixed(1)}`
-  const X = (u) => (P + (u / 100) * (W - 2 * P)).toFixed(1)
-  const fadeId = id('tf')
-  const torii = `<defs><linearGradient id="${fadeId}" gradientUnits="userSpaceOnUse" x1="0" y1="${TY + HH}" x2="0" y2="${GT}">
-  <stop offset="0" stop-color="#fafafa" stop-opacity="0.26"/><stop offset="0.38" stop-color="#fafafa" stop-opacity="0.26"/><stop offset="1" stop-color="#fafafa" stop-opacity="0"/>
-</linearGradient>
-<linearGradient id="${fade}" x1="0" x2="0" y1="0" y2="1">
-  <stop offset="0.62" stop-color="#131313" stop-opacity="0"/><stop offset="1" stop-color="#131313"/>
-</linearGradient></defs>
-<g class="torii" fill="none" stroke="rgba(250,250,250,0.26)" stroke-linecap="round">
-  <path d="M${T(1, 8.4)} Q${T(50, 1.6)} ${T(99, 8.4)}" stroke-width="5"/>
-  <path d="M${T(6, 13.6)} Q${T(50, 8.9)} ${T(94, 13.6)}" stroke-width="3.2"/>
-  <path d="M${T(12, 25)} H${X(88)}" stroke-width="3.2"/>
-  <path d="M${T(50, 14)} V${(TY + (25 / 34) * HH).toFixed(1)}" stroke-width="2.4"/>
-  <path d="M${T(22, 12)} V${TY + HH}" stroke-width="4"/>
-  <path d="M${T(78, 12)} V${TY + HH}" stroke-width="4"/>
 </g>
-<g class="torii" stroke="url(#${fadeId})" stroke-width="4">
-  <line x1="${X(22)}" y1="${TY + HH}" x2="${X(22)}" y2="${GT}"/>
-  <line x1="${X(78)}" y1="${TY + HH}" x2="${X(78)}" y2="${GT}"/>
-</g>`
+<defs><linearGradient id="${fade}" x1="0" x2="0" y1="0" y2="1">
+  <stop offset="0.62" stop-color="#131313" stop-opacity="0"/><stop offset="1" stop-color="#131313"/>
+</linearGradient></defs>`
 
+  const GT = MY + 104
   const rows = Math.ceil(n / cols)
   let cards = ''
   prep.forEach((c, k) => {
@@ -181,42 +146,26 @@ async function work() {
   const u = D.upcoming
   let teaser = ''
   if (u) {
-    const th = 160
-    teaser = `<g ${rise(250 + n * 70)}>
-  <rect x="${P}" y="${y}" width="${W - 2 * P}" height="${th}" rx="4" fill="#131313" fill-opacity="0.9"/>
-  <text x="${P + 44}" y="${y + 112}" class="j" font-size="88" fill="#3f3f46">${esc(u.kanji)}</text>
-  <text x="${P + 166}" y="${y + 52}" class="m" font-size="20" letter-spacing="3" fill="${SOFT}">COMING SOON</text>
-  <text x="${P + 166}" y="${y + 96}" class="o" font-size="34" letter-spacing="-0.8" fill="${INK}">${esc(u.name)}<tspan dx="12" class="j" font-size="24" fill="${TAIL}" letter-spacing="0">${esc(u.kanji)}</tspan></text>
-  <text x="${P + 166}" y="${y + 132}" class="p5" font-size="22" fill="${DIM}">${esc(u.tagline)}</text>
-  <text x="${W - P - 40}" y="${y + 90}" class="j" font-size="28" letter-spacing="10" fill="${FAINT}" text-anchor="end">近日公開</text>
+    const th = 132
+    teaser = `<g ${rise(150 + n * 70)}>
+  <rect x="${P}" y="${y}" width="${W - 2 * P}" height="${th}" rx="6" fill="#131313" fill-opacity="0.9"/>
+  <text x="${P + 44}" y="${y + 98}" class="j" font-size="80" fill="#3f3f46">${esc(u.kanji)}</text>
+  <text x="${P + 160}" y="${y + 58}" class="o" font-size="32" letter-spacing="-0.8" fill="${INK}">${esc(u.name)}<tspan dx="14" class="m" font-size="20" letter-spacing="2" fill="${FAINT}">COMING SOON</tspan></text>
+  <text x="${P + 160}" y="${y + 94}" class="p5" font-size="22" fill="${SOFT}">${esc(u.tagline)}</text>
 </g>`
     y += th
   }
-
-  /* The display word under the plates, then the lede. */
-  const DS = 168
-  const dy = y + 70 + DS * 0.72
-  const lede = wrap(
-    `Agentic AI, computer vision and full-stack platforms. ${solo === 5 ? 'Five' : solo} were built solo in eight days or less for international hackathons.`,
-    900, 24, 'p', 3,
-  )
-  const close = `<g ${rise(300 + n * 70)}>
-  <text x="${W / 2}" y="${dy.toFixed(0)}" class="j" font-size="${DS}" letter-spacing="${(-DS * 0.01).toFixed(1)}" fill="${INK}" text-anchor="middle">PROJECTS</text>
-  ${lines(W / 2, Math.round(dy + 72), lede, 36, `class="p5" font-size="24" fill="${DIM}" text-anchor="middle"`)}
-</g>`
-  const H = Math.round(dy + 72 + (lede.length - 1) * 36 + 72)
+  const H = y + 64
 
   const css = `
 @keyframes kb{from{transform:scale(1.001)}to{transform:scale(1.06)}}
 .kb{transform-box:fill-box;transform-origin:50% 30%;animation:kb 18s ease-in-out infinite alternate}
-@keyframes torii{from{opacity:0}to{opacity:1}}
-.torii{animation:torii 1.6s ${EASE} .15s both}
 `
   await save('work.svg', {
     h: H,
     title: `Selected Work: ${n} shipped projects`,
     desc: D.projects.map((p) => `${p.name}: ${p.tagline}${p.award ? ` (${p.award.replace(/[^\w\s-]/g, '').trim()})` : ''}`).join('. '),
-    body: `${plate(H, 'work')}${mast}${torii}${cards}${teaser}${close}`,
+    body: `${plate(H, 'work')}${mast}${cards}${teaser}`,
     css,
   })
 }
@@ -225,84 +174,48 @@ async function work() {
 
 async function experience() {
   const h = crest({ label: 'Experience & Education', kanji: '履歴', lines: ['Shipping production', 'software.'] })
-  const gap = 44
-  const rw = (W - 2 * P - gap) / 2
-  const inset = 14
-  const pw = rw - 2 * inset
-  const pad = 36
-  const cw = pw - 2 * pad
-  const top = h.bottom + 86
-  const rodId = id('rod')
+  const gap = 32
+  const bw = (W - 2 * P - gap) / 2
+  const pad = 40
+  const cw = bw - 2 * pad
+  const top = h.bottom + 76
 
-  /* A rod, light along its top edge, with a shadow under it. */
-  const rod = (x, y, w) => `<rect x="${x.toFixed(1)}" y="${y + 4}" width="${w.toFixed(1)}" height="12" rx="6" fill="#000" fill-opacity="0.45"/>
-<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="12" rx="6" fill="url(#${rodId})"/>`
-
-  const scrolls = D.experience.map((e, k) => {
-    const x = P + k * (rw + gap)
-    const px = x + inset
-    const cx = px + pad
-    const rodY = top + 30
-    let y = rodY + 52
+  /* Two plain boxes, the same few lines in each: logo, kind, where,
+     what, when. The full story is on the portfolio. */
+  /* The Outfit estimate runs about a tenth wide at this weight. */
+  const prep = D.experience.map((e) => ({ e, org: wrap(e.org, cw * 1.1, 27, 'o', 2) }))
+  const orgN = Math.max(...prep.map((p) => p.org.length))
+  const kindAt = pad + 108 + 52
+  const orgAt = kindAt + 48
+  const titleAt = orgAt + (orgN - 1) * 34 + 38
+  const ruleAt = titleAt + 32
+  const periodAt = ruleAt + 44
+  const placeAt = periodAt + 32
+  const bh = placeAt + pad
+  const boxes = prep.map(({ e, org }, k) => {
+    const x = P + k * (bw + gap)
+    const cx = x + pad
+    const y = top
     const c = id('lg')
-    const edu = /educ/i.test(e.kind)
-    let out = `<clipPath id="${c}"><circle cx="${cx + 54}" cy="${y + 54}" r="54"/></clipPath>
-<circle cx="${cx + 54}" cy="${y + 54}" r="54" fill="#fff"/>
-<image href="${img(`org-${e.logo.replace(/\.\w+$/, '')}`)}" x="${cx}" y="${y}" width="108" height="108" preserveAspectRatio="xMidYMid meet" clip-path="url(#${c})"/>
-<text x="${px + pw - pad}" y="${y + 26}" class="j" font-size="28" fill="${INK}" text-anchor="end">${edu ? '学' : '職'}</text>
-<text x="${px + pw - pad}" y="${y + 60}" class="j" font-size="28" fill="${INK}" text-anchor="end">歴</text>`
-    y += 108 + 50
-    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="1" fill="${SOFT}">${esc(e.kind.toUpperCase())}${e.note ? `<tspan fill="${FAINT}"> · ${esc(e.note.toUpperCase())}</tspan>` : ''}</text>`
-    const org = wrap(e.org, cw, 32, 'o', 2)
-    y += 48
-    out += lines(cx, y, org, 38, `class="o" font-size="32" letter-spacing="-0.9" fill="${INK}"`)
-    y += (org.length - 1) * 38 + 38
-    out += `<text x="${cx}" y="${y}" class="p5" font-size="23" fill="${DIM}">${esc(e.title)}</text>`
-    y += 32
-    out += `<line x1="${cx}" y1="${y}" x2="${cx + cw}" y2="${y}" stroke="${LINE}"/>`
-    y += 42
-    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="0.6" fill="${INK}">${esc(e.period.toUpperCase().replace(' - ', ' – '))}</text>`
-    y += 32
-    out += `<text x="${cx}" y="${y}" class="m" font-size="20" letter-spacing="0.4" fill="${FAINT}">${esc(e.place.toUpperCase())}</text>`
-    if (e.body) {
-      const b = wrap(e.body, cw, 22, 'p', 6)
-      y += 52
-      out += lines(cx, y, b, 33, `class="p5" font-size="22" fill="${DIM}"`)
-      y += (b.length - 1) * 33
-    }
-    for (const it of e.impact) {
-      y += 50
-      const t = wrap(it.text, cw - 22, 21, 'p', 6)
-      const y0 = y - 22
-      out += `<text x="${cx + 20}" y="${y}" class="p6" font-size="20" letter-spacing="1" fill="${SOFT}">${esc(it.lead.toUpperCase())}</text>`
-      out += lines(cx + 20, y + 33, t, 31, `class="p5" font-size="21" fill="${DIM}"`)
-      y += 33 + (t.length - 1) * 31
-      out += `<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y + 8}" stroke="rgba(250,250,250,0.2)" stroke-width="1.5"/>`
-    }
-    const pb = y + 52
-    const hang = `<circle cx="${x + rw / 2}" cy="${top}" r="5" fill="none" stroke="rgba(250,250,250,0.55)" stroke-width="1.5"/>
-<line x1="${x + rw / 2}" y1="${top + 5}" x2="${x + rw / 2}" y2="${rodY}" stroke="rgba(250,250,250,0.4)" stroke-width="1.2"/>
-<rect x="${px}" y="${rodY + 6}" width="${pw}" height="${pb - rodY - 6}" fill="#0e0e0e" fill-opacity="0.92" stroke="rgba(250,250,250,0.12)"/>
-${rod(x, rodY, rw)}${rod(x, pb - 6, rw)}`
-    return { svg: `<g class="hang" style="animation-delay:${200 + k * 160}ms">${hang}${out}</g>`, bottom: pb + 16 }
+    return `<g ${rise(200 + k * 140)}>
+  <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="#111111" fill-opacity="0.92"/>
+  <clipPath id="${c}"><circle cx="${cx + 54}" cy="${y + pad + 54}" r="54"/></clipPath>
+  <circle cx="${cx + 54}" cy="${y + pad + 54}" r="54" fill="#fff"/>
+  <image href="${img(`org-${e.logo.replace(/\.\w+$/, '')}`)}" x="${cx}" y="${y + pad}" width="108" height="108" preserveAspectRatio="xMidYMid meet" clip-path="url(#${c})"/>
+  <text x="${cx}" y="${y + kindAt}" class="m" font-size="20" letter-spacing="1" fill="${SOFT}">${esc(e.kind.toUpperCase())}${e.note ? `<tspan fill="${FAINT}"> · ${esc(e.note.toUpperCase())}</tspan>` : ''}</text>
+  ${lines(cx, y + orgAt, org, 34, `class="o" font-size="27" letter-spacing="-0.7" fill="${INK}"`)}
+  <text x="${cx}" y="${y + titleAt}" class="p5" font-size="23" fill="${DIM}">${esc(e.title)}</text>
+  <line x1="${cx}" y1="${y + ruleAt}" x2="${cx + cw}" y2="${y + ruleAt}" stroke="${LINE}"/>
+  <text x="${cx}" y="${y + periodAt}" class="m" font-size="20" letter-spacing="0.6" fill="${INK}">${esc(e.period.toUpperCase().replace(' - ', ' – '))}</text>
+  <text x="${cx}" y="${y + placeAt}" class="m" font-size="20" letter-spacing="0.4" fill="${FAINT}">${esc(e.place.toUpperCase())}</text>
+</g>`
   })
-  const H = Math.max(...scrolls.map((s) => s.bottom)) + 70
-  const css = `
-@keyframes hang{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
-.hang{animation:hang 1s ${EASE} both}
-`
-  const body = `${plate(H, 'experience', { tint: '7,7,7' })}
-<defs><linearGradient id="${rodId}" x1="0" x2="0" y1="0" y2="1">
-  <stop offset="0" stop-color="#e4dfd3"/><stop offset="0.45" stop-color="#b3ac9d"/><stop offset="1" stop-color="#6d675b"/>
-</linearGradient></defs>
-${h.svg}
-${scrolls.map((s) => s.svg).join('\n')}`
+  const H = top + bh + 72
   await save('experience.svg', {
     h: H,
     title: 'Experience and education',
-    desc: D.experience.map((e) => `${e.title}, ${e.org}, ${e.period}. ${e.body || ''}`).join(' '),
-    body,
-    css,
+    desc: D.experience.map((e) => `${e.title}, ${e.org}, ${e.period}.`).join(' '),
+    body: `${plate(H, 'experience', { tint: '7,7,7' })}${h.svg}${boxes.join('\n')}`,
   })
 }
 
@@ -313,7 +226,6 @@ async function stack() {
     label: 'Technology',
     kanji: '道具箱',
     lines: ['What I build with.'],
-    lede: `Aggregated across all ${D.projectTotal === 9 ? 'nine' : D.projectTotal} projects, ordered by depth of use rather than recency.`,
   })
 
   /* The core tools: icon, name, what for, how many projects. */
@@ -405,13 +317,7 @@ async function hackathons() {
       const cover = img(`hack-${x.id}`)
       let card = `<clipPath id="${c}"><rect x="${x0}" y="${y}" width="${colW}" height="${IH}" rx="8"/></clipPath>` +
         (cover ? `<image href="${cover}" x="${x0}" y="${y}" width="${colW}" height="${IH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${c})"/>` : `<rect x="${x0}" y="${y}" width="${colW}" height="${IH}" rx="8" fill="#141414"/>`) +
-        `<rect x="${x0}" y="${y}" width="${colW}" height="${IH}" rx="8" fill="none" stroke="rgba(250,250,250,0.16)"/>`
-      if (x.photos > 1) {
-        const t = `${x.photos} PHOTOS`
-        const bw = monoW(t, 20, 0.8) + 26
-        card += `<rect x="${(x0 + colW - 14 - bw).toFixed(1)}" y="${y + IH - 54}" width="${bw.toFixed(1)}" height="40" rx="7" fill="#0a0a0a" fill-opacity="0.85" stroke="rgba(250,250,250,0.28)"/>
-<text x="${(x0 + colW - 14 - bw / 2).toFixed(1)}" y="${y + IH - 27}" class="m" font-size="20" letter-spacing="0.8" fill="${INK}" text-anchor="middle">${t}</text>`
-      }
+        `<rect x="${x0}" y="${y}" width="${colW}" height="${IH}" rx="8" fill="none" stroke="rgba(250,250,250,0.1)"/>`
       if (x.rank) card += medal(x0 + 14, y + 14, x.rank)
       let ty = y + IH + 44
       const date = ym(x.sort)
@@ -420,12 +326,10 @@ async function hackathons() {
       ty += 46
       card += lines(x0, ty, title, 34, `class="o" font-size="28" letter-spacing="-0.8" fill="${INK}"`)
       ty += (title.length - 1) * 34 + 38
-      const note = wrap(x.note, colW, 21, 'p', 3)
+      const note = wrap(x.note, colW, 21, 'p', 2)
       card += lines(x0, ty, note, 31, `class="p5" font-size="21" fill="${DIM}"`)
-      ty += (note.length - 1) * 31 + 36
-      card += `<text x="${x0}" y="${ty}" class="p6" font-size="20" fill="${SOFT}">${esc(clip(x.project, colW, 20 * 1.08))}</text>`
       out += `<g ${rise(250 + k * 70)}>${card}</g>`
-      y = ty + 64
+      y = ty + (note.length - 1) * 31 + 70
       k++
     }
     return { svg: out, bottom: y }
